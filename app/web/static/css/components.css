@@ -512,6 +512,9 @@ html.dark .nav-segmented-item.active,
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -851,8 +854,154 @@ html.dark .submission-warning-alert,
 .header-nav-toolbar {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+/* 辅助语义化响应容器与滚动提示 */
+.catalog-chart-wrap {
+  height: 220px;
+  position: relative;
+  width: 100%;
+}
+
+.user-dialog-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.user-dialog-footer-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.user-dialog-footer .el-button + .el-button,
+.rule-result-actions .el-button + .el-button,
+.journal-actions-row .el-button + .el-button {
+  margin-left: 0 !important;
+}
+
+.rule-result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.journal-showcase-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.journal-actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.journal-level-box {
+  text-align: right;
+  max-width: 100%;
+}
+
+.catalog-modal-header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-right: 12px;
+}
+
+.scroll-hint-mobile {
+  display: none;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin: 0 0 6px;
+  text-align: right;
+}
+
+.table-scroll-container {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 平板竖屏及横屏窄版 (<= 1024px) */
+@media (max-width: 1024px) {
+  .el-radio-group {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    max-width: 100% !important;
+  }
+
+  .el-radio-button__inner {
+    border-radius: var(--radius-sm) !important;
+    border-left: 1px solid var(--el-border-color) !important;
+    white-space: normal !important;
+    height: auto !important;
+    line-height: 1.3 !important;
+  }
+
+  .el-radio-button:first-child .el-radio-button__inner,
+  .el-radio-button:last-child .el-radio-button__inner {
+    border-radius: var(--radius-sm) !important;
+  }
+
+  .el-dialog,
+  .academic-catalog-modal {
+    width: 94% !important;
+    max-width: 94vw !important;
+  }
+
+  .el-form--inline .el-form-item {
+    margin-right: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .el-form--inline .el-select,
+  .el-form--inline .el-input {
+    max-width: 100% !important;
+  }
+
+  .scroll-hint-mobile {
+    display: block;
+  }
+}
+
+@media (max-width: 960px) {
+  .header-nav-toolbar {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .journal-level-box {
+    text-align: left;
+  }
+
+  .rule-result-actions {
+    width: 100%;
+  }
+
+  .rule-result-actions .el-button {
+    white-space: normal !important;
+    height: auto !important;
+    min-height: 36px;
+    padding: 8px 14px !important;
+    text-align: center;
+  }
 }
 
 @media (max-width: 768px) {
@@ -866,21 +1015,17 @@ html.dark .submission-warning-alert,
   .nav-segmented {
     display: flex !important;
     width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
     padding: 3px !important;
-  }
-
-  .nav-segmented::-webkit-scrollbar {
-    display: none !important;
+    gap: 3px !important;
   }
 
   .nav-segmented-item {
-    flex-shrink: 0 !important;
-    padding: 6px 12px !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 7px 6px !important;
     font-size: 13px !important;
     white-space: nowrap !important;
+    gap: 5px !important;
   }
 
   .header-tools {
@@ -890,21 +1035,26 @@ html.dark .submission-warning-alert,
 
   .el-dialog,
   .academic-catalog-modal {
-    width: 95% !important;
-    max-width: 95vw !important;
-    margin: 16px auto !important;
+    width: 96% !important;
+    max-width: 96vw !important;
+    margin: 12px auto !important;
     border-radius: var(--radius-md) !important;
   }
 
   .academic-catalog-modal .el-dialog__header,
   .el-dialog__header {
-    padding: 14px 16px !important;
+    padding: 14px 40px 14px 16px !important;
   }
 
   .academic-catalog-modal .el-dialog__body,
   .el-dialog__body {
     padding: 14px 12px !important;
-    max-height: 80vh !important;
+    max-height: 82vh !important;
+    overflow-y: auto !important;
+  }
+
+  .comparison-matrix {
+    min-width: 520px;
   }
 
   .comparison-matrix th,
@@ -914,11 +1064,33 @@ html.dark .submission-warning-alert,
   }
 
   .comparison-matrix td.matrix-label {
-    width: 110px !important;
+    width: 104px !important;
+  }
+
+  .detail-breadcrumb-current {
+    max-width: 220px !important;
+  }
+
+  .catalog-tabs-container .el-tabs__item {
+    padding: 0 12px !important;
+    font-size: 13px !important;
   }
 }
 
 @media (max-width: 640px) {
+  /* 手机端导航 4 等分，避免右侧标签被截断 */
+  .nav-segmented-item {
+    flex-direction: column !important;
+    gap: 3px !important;
+    padding: 7px 4px !important;
+    font-size: 11.5px !important;
+    line-height: 1.15 !important;
+  }
+
+  .nav-segmented-item .el-icon {
+    font-size: 15px !important;
+  }
+
   /* 顶部 4 大统计板块 2×2 紧凑微卡矩阵 */
   .stats-deck {
     grid-template-columns: repeat(2, 1fr) !important;
@@ -990,6 +1162,7 @@ html.dark .submission-warning-alert,
     margin-bottom: 12px !important;
   }
 
+  .search-input-wrap,
   .search-input-large {
     flex: none !important;
     width: 100% !important;
@@ -1058,6 +1231,7 @@ html.dark .submission-warning-alert,
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
+    margin-bottom: 0 !important;
   }
 
   .el-form--inline .el-form-item {
@@ -1121,6 +1295,22 @@ html.dark .submission-warning-alert,
     word-break: break-word !important;
   }
 
+  .journal-actions-row {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .journal-actions-row .el-button {
+    width: 100% !important;
+    padding: 8px 10px !important;
+    height: auto !important;
+    min-height: 36px !important;
+    white-space: normal !important;
+    font-size: 12.5px !important;
+  }
+
   .bento-section-header {
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -1170,6 +1360,38 @@ html.dark .submission-warning-alert,
     padding: 10px 12px !important;
   }
 
+  .detail-breadcrumb-bar {
+    padding: 10px 12px !important;
+  }
+
+  .detail-breadcrumb-current {
+    max-width: 150px !important;
+  }
+
+  .catalog-chart-wrap {
+    height: 290px !important;
+  }
+
+  .user-dialog-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .user-dialog-footer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .disclaimer-footer {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .disclaimer-confirm-btn {
+    width: 100% !important;
+  }
+
   .el-pagination {
     flex-wrap: wrap !important;
     justify-content: center !important;
@@ -1189,6 +1411,20 @@ html.dark .submission-warning-alert,
 
   .catalog-locator-card {
     padding: 14px !important;
+  }
+
+  .catalog-tabs-container .el-tabs__content {
+    padding: 12px 10px !important;
+  }
+
+  .fuzzy-suggest-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .fuzzy-suggest-badges {
+    flex-wrap: wrap;
   }
 }
 

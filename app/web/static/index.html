@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <meta name="renderer" content="webkit">
   <meta name="force-rendering" content="webkit">
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="libs/element-plus.min.css">
   
   <!-- 引入模块化学术定制主题样式 (tokens.css + layout.css + components.css + theme) -->
-  <link rel="stylesheet" href="css/academic-theme.css?v=2.10">
+  <link rel="stylesheet" href="css/academic-theme.css?v=2.11">
 
   <!-- 引入 Chart.js 数据可视化库 (本地全量离线托管) -->
   <script src="libs/chart.umd.min.js"></script>
@@ -320,7 +320,7 @@
             </div>
 
             <!-- 下钻查看收录期刊全文操作区 -->
-            <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="rule-result-actions">
               <el-button
                 v-if="ruleResult.has_catalog_list && ruleResult.target_tab === 'cas_zone'"
                 type="primary"
@@ -411,7 +411,7 @@
 
           <!-- 期刊总览 Header Card -->
           <el-card shadow="hover" class="journal-showcase-card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+            <div class="journal-showcase-header">
               <div style="flex:1; min-width:0;">
                 <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px; flex-wrap:wrap;">
                   <h2 class="journal-header-title">{{ currentJournal.name }}</h2>
@@ -438,7 +438,7 @@
                 </div>
 
                 <!-- 快捷工具按钮组 -->
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <div class="journal-actions-row">
                   <el-button
                     :type="isJournalInTrack(currentJournal.name) ? 'danger' : 'success'"
                     plain
@@ -463,7 +463,7 @@
               </div>
 
               <!-- 级别徽章 -->
-              <div style="text-align:right;">
+              <div class="journal-level-box">
                 <el-tag
                   size="large"
                   :type="getLevelTagType(getLevelCode(currentJournal))"
@@ -1032,7 +1032,7 @@
           <div style="font-weight:600; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
             <el-icon><PieChart></PieChart></el-icon> 广中医重要期刊分级结构分布
           </div>
-          <div style="height:220px; position:relative;">
+          <div class="catalog-chart-wrap">
             <canvas id="catalogChartCanvas"></canvas>
           </div>
         </el-card>
@@ -1097,11 +1097,11 @@
         </el-form-item>
       </el-form>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px;">
+      <div class="user-dialog-footer">
         <el-button type="info" plain :icon="Plus" @click="handleCreateNewUser">
           随机生成新台账
         </el-button>
-        <div>
+        <div class="user-dialog-footer-actions">
           <el-button @click="userDialogVisible = false">取消</el-button>
           <el-button type="primary" :icon="Check" @click="handleSwitchUser">
             确认切换
@@ -1121,8 +1121,10 @@
       <div v-if="comparisonList.length === 0" style="text-align:center; padding:40px 0;">
         <el-empty description="暂无对比期刊，请在选刊检索中点击“加入横向对比”添加至多 3 本期刊"></el-empty>
       </div>
-      <div v-else style="overflow-x:auto;">
-        <table class="comparison-matrix">
+      <div v-else>
+        <p class="scroll-hint-mobile">← 左右滑动查看完整对比维度 →</p>
+        <div class="table-scroll-container">
+          <table class="comparison-matrix">
           <thead>
             <tr>
               <th style="width:160px;">维度 / 期刊</th>
@@ -1183,6 +1185,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
     </el-dialog>
 
@@ -1195,7 +1198,7 @@
       destroy-on-close
     >
       <template #header>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div class="catalog-modal-header-inner">
           <div>
             <div class="catalog-locator-title">
               <el-icon style="color:var(--brand-primary);"><Collection></Collection></el-icon>
@@ -2005,6 +2008,7 @@
           <span class="methodology-pill">148号文过渡期核验机制</span>
         </div>
 
+        <p class="scroll-hint-mobile">← 左右滑动查看完整定级流程图 →</p>
         <div class="flow-svg-wrap">
           <svg class="flow-svg" viewBox="0 0 1060 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文津选刊助手期刊检索与定级流程图">
             <defs>
@@ -2211,7 +2215,7 @@
   <script src="js/services/api.js?v=2.9"></script>
   <script src="js/modules/theme.js?v=2.9"></script>
   <script src="js/modules/formatters.js?v=2.9"></script>
-  <script src="js/modules/chart.js?v=2.9"></script>
+  <script src="js/modules/chart.js?v=2.11"></script>
   <script src="js/modules/comparison.js?v=2.9"></script>
   <script src="js/modules/search.js?v=2.9"></script>
   <script src="js/modules/filter.js?v=2.9"></script>

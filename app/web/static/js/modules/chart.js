@@ -23,11 +23,14 @@
       const canvas = document.getElementById(canvasId);
       if (!canvas || !window.Chart) return;
 
+      this._lastArgs = { canvasId, categories, isDark };
+      this._bindResizeListener();
       this.destroy();
 
       const cats = categories || [];
       const labels = cats.map((c) => `${c.level} (${(c.name || '').split('（')[0]})`);
       const counts = cats.map((c) => (c.items || []).length);
+      const isCompact = window.innerWidth <= 640;
 
       // 学术典雅色盘 (符合 DESIGN.md 规范)
       const colorPalette = ['#cc785c', '#c4841d', '#23689b', '#2d7a46', '#6c6a64'];
@@ -50,14 +53,15 @@
           maintainAspectRatio: false,
           plugins: {
             legend: {
-              position: 'right',
+              position: isCompact ? 'bottom' : 'right',
               labels: {
                 font: {
                   family: "'Plus Jakarta Sans', -apple-system, sans-serif",
-                  size: 12
+                  size: isCompact ? 11 : 12
                 },
                 color: isDark ? '#f5f4ef' : '#141413',
-                padding: 12
+                padding: isCompact ? 8 : 12,
+                boxWidth: isCompact ? 10 : 12
               }
             },
             tooltip: {
@@ -72,8 +76,32 @@
               }
             }
           },
-          cutout: '65%'
+          cutout: isCompact ? '58%' : '65%'
         }
+      });
+    }
+
+    /**
+     * 监听视口尺寸切换（手机/平板横竖屏旋转），自动调整图例位置防止裁切
+     */
+    _bindResizeListener() {
+      if (this._resizeBound) return;
+      this._resizeBound = true;
+      let timer = null;
+      this._lastCompact = window.innerWidth <= 640;
+      window.addEventListener('resize', () => {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          const nowCompact = window.innerWidth <= 640;
+          if (nowCompact !== this._lastCompact && this._lastArgs) {
+            this._lastCompact = nowCompact;
+            this.render(
+              this._lastArgs.canvasId,
+              this._lastArgs.categories,
+              this._lastArgs.isDark
+            );
+          }
+        }, 180);
       });
     }
 

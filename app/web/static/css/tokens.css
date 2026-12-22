@@ -39,7 +39,9 @@
   /* 背景底色体系 (Warm Canvas 宣纸温润白) */
   --bg-canvas: #faf9f5;
   --bg-canvas-soft: #f4f2eb;
+  --bg-canvas-subtle: #f4f2eb;
   --bg-surface: #ffffff;
+  --bg-surface-soft: #f4f2eb;
   --bg-surface-hover: #fcfbf9;
   --bg-overlay: #ffffff;
   --bg-glass: rgba(250, 249, 245, 0.92);
@@ -115,7 +117,9 @@ html.dark, [data-theme="dark"] {
 
   --bg-canvas: #121312;
   --bg-canvas-soft: #181917;
+  --bg-canvas-subtle: #181917;
   --bg-surface: #1a1b19;
+  --bg-surface-soft: #181917;
   --bg-surface-hover: #222320;
   --bg-overlay: #1e201d;
   --bg-glass: rgba(18, 19, 18, 0.92);

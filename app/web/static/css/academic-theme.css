@@ -169,12 +169,13 @@ html.dark, [data-theme="dark"] {
   border: 1px solid var(--border-hairline);
   box-shadow: var(--shadow-float);
   background: var(--bg-surface);
+  max-width: calc(100vw - 24px);
 }
 
 .el-dialog__header {
   border-bottom: 1px solid var(--border-hairline);
   margin-right: 0;
-  padding: 18px 24px;
+  padding: 18px 44px 18px 24px;
 }
 
 .el-dialog__title {
@@ -182,6 +183,20 @@ html.dark, [data-theme="dark"] {
   font-size: 1.15rem;
   font-weight: 600;
   color: var(--text-ink);
+  word-break: break-word;
+}
+
+/* 浮层、下拉菜单、气泡提示防移动端越界 */
+.el-popper,
+.el-select-dropdown,
+.el-message {
+  max-width: calc(100vw - 24px) !important;
+  box-sizing: border-box !important;
+}
+
+.el-popconfirm__main {
+  word-break: break-word;
+  line-height: 1.5;
 }
 
 /* 自定义滚动条 */
