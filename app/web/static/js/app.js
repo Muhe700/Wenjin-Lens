@@ -13,7 +13,7 @@
 (function (window) {
   'use strict';
 
-  const { createApp, ref, reactive, computed, onMounted } = Vue;
+  const { createApp, ref, reactive, computed, onMounted, watch } = Vue;
   const { ElMessage } = ElementPlus;
 
   const app = createApp({
@@ -83,17 +83,93 @@
         }
       };
 
+      // 意见反馈状态
+      const feedbackList = ref([]);
+      const feedbackSummary = ref({ total: 0, open_count: 0, done_count: 0 });
+      const feedbackLoading = ref(false);
+      const feedbackSubmitting = ref(false);
+      const feedbackForm = reactive({
+        category: 'ui',
+        content: '',
+        contact: ''
+      });
+
+      const loadFeedback = async () => {
+        feedbackLoading.value = true;
+        try {
+          const data = await window.WenjinAPI.getFeedback({ limit: 100 });
+          feedbackList.value = Array.isArray(data.items) ? data.items : [];
+          feedbackSummary.value = data.summary || { total: 0, open_count: 0, done_count: 0 };
+        } catch (err) {
+          ElMessage.error(`读取意见反馈失败：${err.message || err}`);
+        } finally {
+          feedbackLoading.value = false;
+        }
+      };
+
+      const handleSubmitFeedback = async () => {
+        const text = (feedbackForm.content || '').trim();
+        if (!text) {
+          ElMessage.warning('请先填写反馈内容');
+          return;
+        }
+        feedbackSubmitting.value = true;
+        try {
+          const parts = [`tab=${activeTab.value}`, `w=${window.innerWidth}x${window.innerHeight}`];
+          if (searchModule && searchModule.currentJournal && searchModule.currentJournal.value && searchModule.currentJournal.value.name) {
+            parts.push(`journal=${searchModule.currentJournal.value.name}`);
+          }
+          await window.WenjinAPI.submitFeedback({
+            category: feedbackForm.category,
+            content: text,
+            contact: (feedbackForm.contact || '').trim(),
+            page_context: parts.join(' | ')
+          });
+          feedbackForm.content = '';
+          ElMessage.success('反馈已提交');
+          await loadFeedback();
+        } catch (err) {
+          ElMessage.error(`提交反馈失败：${err.message || err}`);
+        } finally {
+          feedbackSubmitting.value = false;
+        }
+      };
+
+      const handleToggleFeedbackStatus = async (item) => {
+        const nextStatus = item.status === 'done' ? 'open' : 'done';
+        try {
+          await window.WenjinAPI.updateFeedbackStatus(item.id, nextStatus);
+          await loadFeedback();
+        } catch (err) {
+          ElMessage.error(`更新状态失败：${err.message || err}`);
+        }
+      };
+
+      const handleDeleteFeedback = async (item) => {
+        try {
+          await window.WenjinAPI.deleteFeedback(item.id);
+          await loadFeedback();
+        } catch (err) {
+          ElMessage.error(`删除失败：${err.message || err}`);
+        }
+      };
+
       const openMethodology = (tab = 'flow') => {
         methodologyTab.value = tab || 'flow';
         methodologyDialogVisible.value = true;
         if (methodologyTab.value === 'logs') {
           loadRuntimeLogs();
+        } else if (methodologyTab.value === 'feedback') {
+          loadFeedback();
         }
       };
 
       watch(methodologyTab, (val) => {
-        if (methodologyDialogVisible.value && val === 'logs') {
+        if (!methodologyDialogVisible.value) return;
+        if (val === 'logs') {
           loadRuntimeLogs();
+        } else if (val === 'feedback') {
+          loadFeedback();
         }
       });
 
@@ -243,6 +319,15 @@
         runtimeLogKeyword,
         loadRuntimeLogs,
         handleClearRuntimeLogs,
+        feedbackList,
+        feedbackSummary,
+        feedbackLoading,
+        feedbackSubmitting,
+        feedbackForm,
+        loadFeedback,
+        handleSubmitFeedback,
+        handleToggleFeedbackStatus,
+        handleDeleteFeedback,
         toggleTheme,
         addToComparison,
         removeFromComparison,

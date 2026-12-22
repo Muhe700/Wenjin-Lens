@@ -288,6 +288,55 @@
         method: 'DELETE'
       });
     }
+
+    /**
+     * 15. 获取意见反馈列表
+     * @param {Object} params - { status, limit }
+     * @returns {Promise<Object>}
+     */
+    async getFeedback(params = {}) {
+      const queryParams = new URLSearchParams();
+      if (params.status && params.status !== 'all') queryParams.append('status', params.status);
+      if (params.limit) queryParams.append('limit', params.limit);
+      const qs = queryParams.toString();
+      return await this._request(`/api/feedback${qs ? '?' + qs : ''}`);
+    }
+
+    /**
+     * 16. 提交意见反馈
+     * @param {Object} payload - { category, content, contact, page_context }
+     * @returns {Promise<Object>}
+     */
+    async submitFeedback(payload) {
+      return await this._request('/api/feedback', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+    }
+
+    /**
+     * 17. 更新意见反馈状态
+     * @param {string} id
+     * @param {string} status - 'open' | 'done'
+     * @returns {Promise<Object>}
+     */
+    async updateFeedbackStatus(id, status) {
+      return await this._request(`/api/feedback/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+      });
+    }
+
+    /**
+     * 18. 删除一条意见反馈
+     * @param {string} id
+     * @returns {Promise<Object>}
+     */
+    async deleteFeedback(id) {
+      return await this._request(`/api/feedback/${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      });
+    }
   }
 
   // 挂载单例至全局命名空间

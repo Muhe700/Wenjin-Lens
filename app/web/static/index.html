@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="libs/element-plus.min.css">
   
   <!-- 引入模块化学术定制主题样式 (tokens.css + layout.css + components.css + theme) -->
-  <link rel="stylesheet" href="css/academic-theme.css?v=2.18">
+  <link rel="stylesheet" href="css/academic-theme.css?v=2.19">
 
   <!-- 引入 Chart.js 数据可视化库 (本地全量离线托管) -->
   <script src="libs/chart.umd.min.js"></script>
@@ -2345,6 +2345,79 @@
             </div>
           </div>
         </el-tab-pane>
+
+        <el-tab-pane label="意见反馈" name="feedback">
+          <div class="methodology-card">
+            <div class="feedback-form-box">
+              <div class="feedback-form-row">
+                <el-radio-group v-model="feedbackForm.category" size="small">
+                  <el-radio-button label="ui">界面排版</el-radio-button>
+                  <el-radio-button label="bug">Bug 报错</el-radio-button>
+                  <el-radio-button label="data">数据问题</el-radio-button>
+                  <el-radio-button label="feature">功能建议</el-radio-button>
+                </el-radio-group>
+              </div>
+              <el-input
+                v-model="feedbackForm.content"
+                type="textarea"
+                :rows="3"
+                maxlength="1000"
+                show-word-limit
+                placeholder="描述遇到的问题或想调整的地方（提交时会自动附带当前页面与屏幕尺寸）"
+              ></el-input>
+              <div class="feedback-form-row">
+                <el-input
+                  v-model="feedbackForm.contact"
+                  size="small"
+                  clearable
+                  maxlength="100"
+                  placeholder="备注 / 联系方式（选填）"
+                  class="feedback-contact-input"
+                ></el-input>
+                <el-button type="primary" size="small" :loading="feedbackSubmitting" @click="handleSubmitFeedback">
+                  提交反馈
+                </el-button>
+              </div>
+            </div>
+
+            <div class="feedback-list-head">
+              <span>共 {{ feedbackSummary.total }} 条（待处理 {{ feedbackSummary.open_count }}）</span>
+              <el-button size="small" :loading="feedbackLoading" @click="loadFeedback">刷新</el-button>
+            </div>
+
+            <div v-loading="feedbackLoading">
+              <el-empty v-if="!feedbackList.length" description="暂无反馈记录" :image-size="60"></el-empty>
+              <div v-else class="log-list">
+                <div
+                  v-for="item in feedbackList"
+                  :key="item.id"
+                  :class="['feedback-entry', { 'is-done': item.status === 'done' }]"
+                >
+                  <div class="log-entry-head">
+                    <el-tag size="small" :type="item.status === 'done' ? 'info' : 'primary'" effect="light">
+                      {{ item.status === 'done' ? '已处理' : '待处理' }}
+                    </el-tag>
+                    <el-tag size="small" type="info" effect="plain">{{ item.category }}</el-tag>
+                    <span class="log-entry-ts">{{ item.ts }}</span>
+                  </div>
+                  <div class="feedback-entry-content">{{ item.content }}</div>
+                  <div class="feedback-entry-meta">
+                    <span v-if="item.page_context">{{ item.page_context }}</span>
+                    <span v-if="item.contact">备注：{{ item.contact }}</span>
+                    <span class="feedback-entry-actions">
+                      <el-button size="small" link type="primary" @click="handleToggleFeedbackStatus(item)">
+                        {{ item.status === 'done' ? '重开' : '标为已处理' }}
+                      </el-button>
+                      <el-button size="small" link type="danger" @click="handleDeleteFeedback(item)">
+                        删除
+                      </el-button>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </el-tab-pane>
       </el-tabs>
     </el-dialog>
 
@@ -2364,6 +2437,10 @@
           <button type="button" class="footer-link-btn" @click="openMethodology('logs')">
             运行日志
           </button>
+          <span aria-hidden="true">|</span>
+          <button type="button" class="footer-link-btn" @click="openMethodology('feedback')">
+            意见反馈
+          </button>
         </div>
       </div>
     </el-footer>
@@ -2375,7 +2452,7 @@
   <script src="libs/element-plus-icons.iife.min.js"></script>
 
   <!-- 引入解耦的前端服务与各业务模块脚本 (通过标准化接口传输数据) -->
-  <script src="js/services/api.js?v=2.18"></script>
+  <script src="js/services/api.js?v=2.19"></script>
   <script src="js/modules/theme.js?v=2.9"></script>
   <script src="js/modules/formatters.js?v=2.9"></script>
   <script src="js/modules/chart.js?v=2.11"></script>
@@ -2384,6 +2461,6 @@
   <script src="js/modules/filter.js?v=2.9"></script>
   <script src="js/modules/track.js?v=2.9"></script>
   <script src="js/modules/catalog.js?v=2.9"></script>
-  <script src="js/app.js?v=2.18"></script>
+  <script src="js/app.js?v=2.19"></script>
 </body>
 </html>
