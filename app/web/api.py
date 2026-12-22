@@ -11,10 +11,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from app.config import get_cors_allow_origins
+from app.services.log_service import record_event
 from app.web.routers import catalog_router, search_router, track_router
+from app.web.routers.logs_router import router as logs_router
 
 app = FastAPI(
     title="文津·选刊助手 API (Wenjin-Lens)",
@@ -37,10 +39,35 @@ app.add_middleware(
 # 开启 GZip 压缩，大幅减少全景索引库及筛选列表等大体积 JSON 的网络传输耗时
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc: Exception):
+    """捕获未处理异常并写入运行日志，便于排障且不泄露敏感栈信息。"""
+    query = request.query_params.get("q", "") if request.query_params else ""
+    client_ip = (
+        (request.headers.get("x-real-ip") or "").strip()
+        or (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+        or (request.client.host if request.client else "unknown")
+    )
+    record_event(
+        "http_error",
+        query=query or request.url.path,
+        status_code=500,
+        duration_ms=0.0,
+        ok=False,
+        level="error",
+        result_type="exception",
+        error=f"{type(exc).__name__}: {exc}",
+        client_ip=client_ip,
+    )
+    return JSONResponse(status_code=500, content={"detail": f"服务内部错误：{type(exc).__name__}"})
+
+
 # 挂载各领域模块化路由器
 app.include_router(search_router)
 app.include_router(track_router)
 app.include_router(catalog_router)
+app.include_router(logs_router)
 
 # 挂载静态 Web 资源目录
 static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")

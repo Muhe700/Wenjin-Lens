@@ -4,9 +4,9 @@
    Modular architecture: tokens.css -> layout.css -> components.css -> framework overrides
    ========================================================================== */
 
-@import url('tokens.css?v=2.16');
-@import url('layout.css?v=2.16');
-@import url('components.css?v=2.16');
+@import url('tokens.css?v=2.18');
+@import url('layout.css?v=2.18');
+@import url('components.css?v=2.18');
 
 :root {
   /* Element Plus 品牌主色变量重写 (松烟墨青 & 陶土暖褐) */

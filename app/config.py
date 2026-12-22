@@ -22,10 +22,11 @@ RAW_DATA_DIR = os.path.join(DATA_DIR, "raw")
 CATALOG_DATA_DIR = os.path.join(DATA_DIR, "catalog")
 KB_DATA_DIR = os.path.join(DATA_DIR, "kb")
 TRACK_DATA_DIR = os.path.join(DATA_DIR, "track")
+LOG_DATA_DIR = os.path.join(DATA_DIR, "logs")
 CONFIG_DIR = os.path.join(PROJECT_ROOT, "config")
 
 # 确保运行时目录存在
-for d in (DATA_DIR, RAW_DATA_DIR, CATALOG_DATA_DIR, KB_DATA_DIR, TRACK_DATA_DIR, CONFIG_DIR):
+for d in (DATA_DIR, RAW_DATA_DIR, CATALOG_DATA_DIR, KB_DATA_DIR, TRACK_DATA_DIR, LOG_DATA_DIR, CONFIG_DIR):
     os.makedirs(d, exist_ok=True)
 
 

@@ -47,13 +47,55 @@
         disclaimerDialogVisible.value = false;
       };
 
-      // 定级流程与数据来源说明弹框状态（方案一：收进二级弹窗）
+      // 定级流程、数据来源与运行日志弹框状态（方案一：收进二级弹窗）
       const methodologyDialogVisible = ref(false);
       const methodologyTab = ref('flow');
+      const runtimeLogs = ref([]);
+      const runtimeLogSummary = ref({ total: 0, error_count: 0, warning_count: 0, avg_ms: 0 });
+      const runtimeLogsLoading = ref(false);
+      const runtimeLogLevel = ref('all');
+      const runtimeLogKeyword = ref('');
+
+      const loadRuntimeLogs = async () => {
+        runtimeLogsLoading.value = true;
+        try {
+          const data = await window.WenjinAPI.getLogs({
+            level: runtimeLogLevel.value,
+            q: runtimeLogKeyword.value.trim(),
+            limit: 120,
+          });
+          runtimeLogs.value = Array.isArray(data.items) ? data.items : [];
+          runtimeLogSummary.value = data.summary || { total: 0, error_count: 0, warning_count: 0, avg_ms: 0 };
+        } catch (err) {
+          ElMessage.error(`读取运行日志失败：${err.message || err}`);
+        } finally {
+          runtimeLogsLoading.value = false;
+        }
+      };
+
+      const handleClearRuntimeLogs = async () => {
+        try {
+          await window.WenjinAPI.clearLogs();
+          ElMessage.success('运行日志已清空');
+          await loadRuntimeLogs();
+        } catch (err) {
+          ElMessage.error(`清空日志失败：${err.message || err}`);
+        }
+      };
+
       const openMethodology = (tab = 'flow') => {
         methodologyTab.value = tab || 'flow';
         methodologyDialogVisible.value = true;
+        if (methodologyTab.value === 'logs') {
+          loadRuntimeLogs();
+        }
       };
+
+      watch(methodologyTab, (val) => {
+        if (methodologyDialogVisible.value && val === 'logs') {
+          loadRuntimeLogs();
+        }
+      });
 
       // 通用防抖工具函数
       const debounce = (fn, delay = 250) => {
@@ -194,6 +236,13 @@
         methodologyDialogVisible,
         methodologyTab,
         openMethodology,
+        runtimeLogs,
+        runtimeLogSummary,
+        runtimeLogsLoading,
+        runtimeLogLevel,
+        runtimeLogKeyword,
+        loadRuntimeLogs,
+        handleClearRuntimeLogs,
         toggleTheme,
         addToComparison,
         removeFromComparison,

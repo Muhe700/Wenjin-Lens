@@ -263,6 +263,31 @@
     async checkHealth() {
       return await this._request('/api/health');
     }
+
+    /**
+     * 13. 获取后端运行日志与统计摘要
+     * @param {Object} params - 筛选参数 { level, event, q, limit }
+     * @returns {Promise<Object>}
+     */
+    async getLogs(params = {}) {
+      const queryParams = new URLSearchParams();
+      if (params.level && params.level !== 'all') queryParams.append('level', params.level);
+      if (params.event && params.event !== 'all') queryParams.append('event', params.event);
+      if (params.q) queryParams.append('q', params.q);
+      if (params.limit) queryParams.append('limit', params.limit);
+      const qs = queryParams.toString();
+      return await this._request(`/api/logs${qs ? '?' + qs : ''}`);
+    }
+
+    /**
+     * 14. 清空后端运行日志
+     * @returns {Promise<Object>}
+     */
+    async clearLogs() {
+      return await this._request('/api/logs', {
+        method: 'DELETE'
+      });
+    }
   }
 
   // 挂载单例至全局命名空间

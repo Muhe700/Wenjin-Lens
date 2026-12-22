@@ -59,7 +59,9 @@ coverage.xml
 
 # 5. 日志与调试文件
 *.log
+*.jsonl
 logs/
+data/logs/
 
 # 6. 编辑器与系统临时文件
 .idea/
