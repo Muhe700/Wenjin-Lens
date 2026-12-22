@@ -25,7 +25,12 @@ journal_track.xlsx
 data/track/journal_track.csv
 data/track/journal_track.xlsx
 data/track/journal_track.*
+data/track/users/
+data/backup/
 *.xlsx.tmp
+
+# 2.1 学校内部原始业绩文件与本地大体积构建原料
+【重要！！】学术业绩文件/
 
 # 3. Python 运行时与缓存临时文件
 __pycache__/

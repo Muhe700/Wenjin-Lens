@@ -22,6 +22,21 @@ export default {
 
     const url = new URL(request.url);
 
+    // 最小化防护：仅允许 GET / POST 请求
+    if (!["GET", "POST"].includes(request.method)) {
+      return new Response("Method Not Allowed", { status: 405 });
+    }
+
+    // 路径白名单：仅转发 Gemini API 路径（防止扫描或滥用）
+    if (!url.pathname.startsWith("/v1beta/") && !url.pathname.startsWith("/v1/")) {
+      return new Response("Forbidden", { status: 403 });
+    }
+
+    // 可选：私有口令校验（在 Cloudflare Worker Secret 设置 PROXY_TOKEN 后自动生效）
+    if (env.PROXY_TOKEN && request.headers.get("X-Proxy-Token") !== env.PROXY_TOKEN) {
+      return new Response("Unauthorized", { status: 401 });
+    }
+
     // 将请求转发至 Google 官方 Gemini 端点
     url.hostname = "generativelanguage.googleapis.com";
     url.port = "443";

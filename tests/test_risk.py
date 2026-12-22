@@ -16,11 +16,12 @@ def test_load_warning_db():
 
 
 def test_check_cas_warning_hit():
-    # Cancers 处于 2024 预警名单中
+    # Cancers 处于 2024 预警名单中（学校官方 PDF 仅含刊名、ISSN、预警原因）
     res = check_cas_warning("Cancers", issn="2072-6694")
     assert res is not None
     assert res["is_warned"] is True
-    assert "MDPI" in res.get("publisher", "")
+    assert res.get("year") == "2024"
+    assert "引用操纵" in res.get("reason", "")
 
 
 def test_check_cas_warning_clean():

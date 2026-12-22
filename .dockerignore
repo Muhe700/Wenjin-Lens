@@ -2,8 +2,17 @@
 .git
 .gitignore
 
-# 外部参考设计资源与本地配置
+# 外部参考设计资源、原始大文件与本地配置
 references/
+tuiwen_journal_strategy/
+【重要！！】学术业绩文件/
+data/raw/
+data/backup/
+docs/
+scripts/
+deploy/
+cloudflare-worker/
+bin/
 .agent/
 .vscode/
 .idea/
@@ -32,6 +41,7 @@ build/
 dist/
 *.log
 
-# 个人追踪表原始记录（容器挂载卷提供）
+# 个人追踪表原始记录与多用户台账（容器挂载卷提供）
 data/track/journal_track.xlsx
 data/track/journal_track.csv
+data/track/users/

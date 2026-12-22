@@ -5,7 +5,7 @@ app.services.display_service
 终端交互与 9 项核心选刊维度高读性渲染服务。
 """
 from app.core.constants import LEVEL_LABEL, OWN_JOURNALS
-from app.core.rules import compute_level
+from app.core.rules import evaluate_level
 
 
 def format_journal_display(journal_rec, kb_rec, catalog, matched_by="精确匹配", kb_only=False):
@@ -31,7 +31,8 @@ def format_journal_display(journal_rec, kb_rec, catalog, matched_by="精确匹�
     # 风险排查：中科院预警期刊
     from app.services.risk_service import check_cas_warning
     issn_val = journal_rec.get("issn") or (kb_rec or {}).get("basic", {}).get("issn")
-    warn = check_cas_warning(name, issn_val)
+    eissn_val = journal_rec.get("eissn") or (kb_rec or {}).get("basic", {}).get("eissn")
+    warn = check_cas_warning(name, issn_val, extra_issns=[eissn_val] if eissn_val else None)
     if warn:
         lines.append("")
         lines.append("!" * 75)
@@ -81,17 +82,32 @@ def format_journal_display(journal_rec, kb_rec, catalog, matched_by="精确匹�
 
     # [2] 广中医认定
     lines.append("[2] 广中医重要期刊认定")
-    best, reasons, upgraded = compute_level(catalog, None if kb_only else journal_rec, kb_rec)
-    if best:
-        lines.append(f"  认定级别：{LEVEL_LABEL[best]}")
-        for r_ in reasons:
+    level_info = evaluate_level(
+        catalog=catalog,
+        journal_rec=journal_rec,
+        kb_rec=kb_rec,
+        matched_by=matched_by,
+        in_catalog=not kb_only,
+        in_official_core=bool(journal_rec.get("is_chinese_core") or journal_rec.get("is_ei")),
+        used_cas_mirror=bool(journal_rec.get("is_cas_jcr")),
+        reference_tags=(kb_rec or {}).get("reference_tags") or journal_rec.get("reference_tags"),
+    )
+    if level_info["level"]:
+        lines.append(f"  认定级别：{level_info['label']}")
+        for r_ in level_info["reasons"]:
             lines.append(f"    - {r_}")
-        if upgraded:
+        if level_info["upgraded"]:
             lines.append("    - 按目录备注1：本表所列刊物如进入更高级别，则按高级别期刊认定")
         if kb_only:
             lines.append("    - 该刊不在目录 B 类列名内，级别由 A 类索引规则计算得出；收录情况随年份变化，以职称评审当年为准")
     else:
-        lines.append("  未命中目录及索引规则，需人工核实")
+        lines.append(f"  认定级别：{level_info['label']}")
+    for d_ in level_info.get("doubt_reasons") or []:
+        lines.append(f"    - [存疑/核验提示] {d_}")
+    for c_ in level_info.get("conditions") or []:
+        lines.append(f"    - [适用条件] {c_}")
+    if level_info.get("reference_tags"):
+        lines.append(f"    - [参考标签（非308号文硬定级）] {'；'.join(level_info['reference_tags'])}")
     lines.append("")
 
     # [3]-[9] 知识库动态字段
@@ -146,7 +162,7 @@ def format_journal_display(journal_rec, kb_rec, catalog, matched_by="精确匹�
             + "》：每人每次职称申报时仅可使用 1 篇作为有效业绩。"
         )
     lines.append("")
-    lines.append("数据来源：data/catalog/ (广中医308号文) + data/kb/ (知识库核验)")
+    lines.append("数据来源：data/catalog/ (广中医校办〔2022〕148号附件1/308号目录) + data/kb/ (知识库核验)")
     lines.append("已自动记录到追踪表 data/track/journal_track.xlsx（--track 查看）")
     return "\n".join(lines)
 

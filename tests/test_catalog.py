@@ -61,3 +61,17 @@ def test_cas_journals_query():
     assert "journals" in res
     assert "total" in res
     assert isinstance(res["journals"], list)
+
+
+def test_catalog_package_reexport_consistency():
+    # 验证 catalog_service 兼容门面与模块化包 app.services.catalog 导出完全一致
+    from app.services import catalog as catalog_pkg
+    from app.services import catalog_service
+
+    for sym in catalog_pkg.__all__:
+        assert hasattr(catalog_service, sym), f"Missing re-export: {sym}"
+        assert getattr(catalog_service, sym) is getattr(catalog_pkg, sym)
+
+    # 缓存清理函数应可正常调用且不破坏后续查询
+    catalog_service.clear_catalog_caches()
+    assert len(catalog_service.load_catalog().get("journals", [])) > 0

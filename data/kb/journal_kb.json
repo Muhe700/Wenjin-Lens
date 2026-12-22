@@ -1,7 +1,7 @@
 {
   "meta": {
     "note": "动态字段（收录索引、影响因子、主编、收稿方向、审稿周期、出版方式、版面费、投稿方式）由联网检索核验后补充；缺失时程序输出“待核验”。",
-    "updated": "2026-10-18"
+    "updated": "2026-12-21"
   },
   "records": {
     "科学通报（中英文版）": {
@@ -3900,7 +3900,7 @@
       },
       "indexes": {
         "indexes_verified": true,
-        "scie_zone": "Q1",
+        "scie_zone": null,
         "ssci_zone": null,
         "cscd_core": false,
         "cscd_ext": false,
@@ -3953,7 +3953,7 @@
       },
       "indexes": {
         "indexes_verified": true,
-        "scie_zone": "1区",
+        "scie_zone": 1,
         "ssci_zone": null,
         "cscd_core": false,
         "cscd_ext": false,
@@ -4004,7 +4004,7 @@
       },
       "indexes": {
         "indexes_verified": true,
-        "scie_zone": "SCIE",
+        "scie_zone": null,
         "ssci_zone": null,
         "cscd_core": false,
         "cscd_ext": false,
@@ -4095,6 +4095,112 @@
         "https://kns.cnki.net"
       ],
       "updated": "2026-10-17"
+    },
+    "PLoS One": {
+      "basic": {
+        "name": "PLoS One",
+        "issn": ""
+      },
+      "indexes": {
+        "indexes_verified": true,
+        "scie_zone": null,
+        "ssci_zone": null,
+        "cscd_core": false,
+        "cscd_ext": false,
+        "cssci_core": false,
+        "cssci_ext": false,
+        "pkucore": false,
+        "chss_core": false,
+        "ahci": false,
+        "ei": false,
+        "cpci_s": true,
+        "cpci_ssh": false,
+        "isr": false,
+        "xhwd": false,
+        "rdfy": false,
+        "extra": [
+          "Scopus",
+          "PubMed Central",
+          "MEDLINE",
+          "DOAJ",
+          "Google Scholar"
+        ]
+      },
+      "impact_factor": {
+        "jcr_year": 2024,
+        "jcr_if": "2.9",
+        "cas_zone": "3区",
+        "note": "根据2024年6月发布的JCR数据及中科院分区表，属于综合性期刊Q3序列。"
+      },
+      "editor_in_chief": {
+        "name": "Emily Chenette",
+        "affiliation": "PLOS (Editor-in-Chief)"
+      },
+      "scope": "涵盖自然科学、医学、工程、社会科学及人文科学所有领域的跨学科研究。核心宗旨是评估研究的‘科学严谨性’而非‘潜在影响力’。主要栏目包括原始研究、注册报告等。无严格字数规约，但要求数据必须开放共享。",
+      "review_cycle": "官方承诺首次决定平均时间约43天；根据作者投稿经验，实际审稿周期通常在3-6个月之间。",
+      "publication_mode": "开放获取(OA)",
+      "apc_fee": "官方APC: $2382",
+      "submission_url": "http://www.plosone.org/",
+      "indexes_note": "经Clarivate(SCIE)及中科院分区表在线库核验，该刊持续稳定收录。",
+      "sources": [
+        "https://journals.plos.org/plosone/",
+        "https://mjl.clarivate.com/home",
+        "https://www.sciencedirect.com/journal/plos-one"
+      ],
+      "updated": "2026-12-21"
+    },
+    "The BMJ": {
+      "basic": {
+        "name": "The BMJ",
+        "issn": ""
+      },
+      "indexes": {
+        "indexes_verified": true,
+        "scie_zone": null,
+        "ssci_zone": null,
+        "cscd_core": false,
+        "cscd_ext": false,
+        "cssci_core": false,
+        "cssci_ext": false,
+        "pkucore": false,
+        "chss_core": false,
+        "ahci": false,
+        "ei": false,
+        "cpci_s": true,
+        "cpci_ssh": false,
+        "isr": false,
+        "xhwd": false,
+        "rdfy": false,
+        "extra": [
+          "MEDLINE",
+          "PubMed",
+          "Scopus",
+          "Embase",
+          "DOAJ"
+        ]
+      },
+      "impact_factor": {
+        "jcr_year": 2023,
+        "jcr_if": "93.6",
+        "cas_zone": "1区",
+        "note": "医学1区Top期刊；在JCR医学（内科）学科排名全球前5；2022年IF曾达到105.7"
+      },
+      "editor_in_chief": {
+        "name": "Kamran Abbasi",
+        "affiliation": "The BMJ"
+      },
+      "scope": "世界顶级综合医学学术期刊。主要收录能够对全球临床实践、公共卫生或医疗政策产生重大影响的原创研究、系统评价、述评、临床指南及医学伦理讨论。论著建议字数在3000-4000字左右。",
+      "review_cycle": "官方中位初审周期（投稿至首次决定）约为2-3周；针对具有重大公共卫生影响的稿件提供‘快速通道’（Fast Track），可在24小时内给出初步决定。",
+      "publication_mode": "传统订阅制",
+      "apc_fee": "原著研究文章APC标准通常为 £5,250（英镑），不含税。",
+      "submission_url": "https://mc.manuscriptcentral.com/bmj （请通过BMJ官方网站About-Authors页面跳转，避免登录虚假仿冒投稿系统）",
+      "indexes_note": "经Clarivate Web of Science、NLM及中科院文献情报中心实时核验。",
+      "sources": [
+        "https://www.bmj.com/about-bmj/resources-authors",
+        "https://jcr.clarivate.com/jcr/browse-journals",
+        "https://www.sciencedirect.com/journal/the-bmj"
+      ],
+      "updated": "2026-12-21"
     }
   }
 }

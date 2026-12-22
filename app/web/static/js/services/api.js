@@ -99,6 +99,18 @@
     }
 
     /**
+     * 1.1 模糊检索实时联想建议
+     * @param {string} query - 模糊关键词、简称、ISSN 或主办单位
+     * @param {number} limit - 最多返回条数
+     * @returns {Promise<Object>}
+     */
+    async suggest(query, limit = 12) {
+      const q = encodeURIComponent((query || '').trim());
+      if (!q) return { query: '', total: 0, suggestions: [] };
+      return await this._request(`/api/search/suggest?q=${q}&limit=${limit}`);
+    }
+
+    /**
      * 2. 联网深度查证与指标核验 (Gemini + OpenAlex + DOAJ)
      * @param {string} journalName - 待核验期刊全称
      * @returns {Promise<Object>}
@@ -106,6 +118,18 @@
     async refresh(journalName) {
       const q = encodeURIComponent((journalName || '').trim());
       return await this._request(`/api/refresh?q=${q}`, {
+        method: 'POST'
+      });
+    }
+
+    /**
+     * 2.1 冲突/高风险时的定向联网多重校验（只读证据链，带非对称安全锁）
+     * @param {string} journalName - 存疑/冲突期刊名称或 ISSN
+     * @returns {Promise<Object>}
+     */
+    async verifyConflict(journalName) {
+      const q = encodeURIComponent((journalName || '').trim());
+      return await this._request(`/api/verify-conflict?q=${q}`, {
         method: 'POST'
       });
     }
@@ -162,10 +186,11 @@
 
     /**
      * 5. 获取标准 Excel 台账导出下载 URL
+     * @param {string} [userId] - 显式传入当前响应式用户ID，避免切换账户后链接滞留
      * @returns {string}
      */
-    getExportTrackUrl() {
-      const uid = encodeURIComponent(this.getUserId());
+    getExportTrackUrl(userId) {
+      const uid = encodeURIComponent(userId || this.getUserId());
       return `${this.baseURL}/api/track/export?user_id=${uid}`;
     }
 

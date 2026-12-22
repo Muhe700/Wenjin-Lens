@@ -1,18 +1,166 @@
 {
   "meta": {
-    "source": "中国科学院文献情报中心《国际期刊预警名单》",
-    "updated": "2024-02",
-    "description": "旨在提醒科研人员审慎选择成果发表平台，重点防范论文工厂、引用操纵与中国作者占比畸高等学术治理风险。"
+    "source": "中国科学院文献情报中心《国际期刊预警名单》（学校提供 2020/2021/2023/2024 合并去重版）",
+    "updated": "2026-12-21",
+    "years_covered": [
+      "2020",
+      "2021",
+      "2023",
+      "2024",
+      "2025"
+    ],
+    "year_counts": {
+      "2020": 65,
+      "2021": 35,
+      "2023": 28,
+      "2024": 24,
+      "2025": 5
+    },
+    "total_unique": 135,
+    "description": "汇总学校提供的 2020、2021、2023、2024 年官方预警名单 PDF，按最新年份与预警原因优先展示，保留完整历史记录。",
+    "total": 135,
+    "note": "已依据2024官方Excel及中科院分区库回填ISSN并修正4条可唯一确认的PDF截断刊名；4条PDF原件严重截断条目保留警示附注。"
   },
   "journals": [
     {
-      "name": "Cancers",
+      "name": "Computers & Electrical Engineering",
+      "issn": "0045-7906",
+      "year": "2025",
+      "risk_level": "预警",
+      "reason": "论文工厂",
+      "publisher": "",
+      "source": "中国科学院文献情报中心《国际期刊预警名单》2025"
+    },
+    {
+      "name": "Natural Resources Forum",
+      "issn": "0165-0203",
+      "year": "2025",
+      "risk_level": "预警",
+      "reason": "论文工厂",
+      "publisher": "",
+      "source": "中国科学院文献情报中心《国际期刊预警名单》2025"
+    },
+    {
+      "name": "NUMERICAL HEAT TRANSFER PART A-APPLICATIONS",
+      "issn": "1040-7782",
+      "year": "2025",
+      "risk_level": "预警",
+      "reason": "论文工厂",
+      "publisher": "",
+      "source": "中国科学院文献情报中心《国际期刊预警名单》2025"
+    },
+    {
+      "name": "SCALABLE COMPUTING-PRACTICE AND EXPERIENCE",
+      "issn": "1895-1767",
+      "year": "2025",
+      "risk_level": "预警",
+      "reason": "论文工厂",
+      "publisher": "",
+      "source": "中国科学院文献情报中心《国际期刊预警名单》2025"
+    },
+    {
+      "name": "Wireless Personal Communications",
+      "issn": "0929-6212",
+      "year": "2025",
+      "risk_level": "预警",
+      "reason": "论文工厂",
+      "publisher": "",
+      "source": "中国科学院文献情报中心《国际期刊预警名单》2025"
+    },
+    {
+      "name": "ALTERNATIVE THERAPIES IN HEALTH AND MEDICINE",
+      "issn": "1078-6791",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "中国作者占比畸高",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "BIOENGINEERED",
+      "issn": "2165-5979",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "CANCERS",
       "issn": "2072-6694",
-      "subject": "医学",
+      "subject": "",
       "year": "2024",
       "risk_level": "预警",
       "reason": "引用操纵",
-      "publisher": "MDPI"
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "引用操纵"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "CMES-COMPUTER MODELING IN ENGINEERING & SCIENCES",
+      "issn": "1526-1492",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "中国作者占比畸高",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "CONNECTION SCIENCE",
+      "issn": "0954-0091",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
     },
     {
       "name": "Diagnostics",
@@ -21,169 +169,43 @@
       "year": "2024",
       "risk_level": "预警",
       "reason": "引用操纵",
-      "publisher": "MDPI"
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        },
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "引用操纵"
+        }
+      ],
+      "years": [
+        "2024",
+        "2021"
+      ]
     },
     {
-      "name": "Environmental Science and Pollution Research",
+      "name": "ENVIRONMENTAL SCIENCE AND POLLUTION RESEARCH",
       "issn": "0944-1344",
-      "subject": "环境科学与生态学",
+      "subject": "",
       "year": "2024",
       "risk_level": "预警",
       "reason": "引用操纵、论文工厂",
-      "publisher": "Springer Nature"
-    },
-    {
-      "name": "Fuel",
-      "issn": "0016-2361",
-      "subject": "工程技术",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "引用操纵",
-      "publisher": "Elsevier"
-    },
-    {
-      "name": "Journal of Clinical Medicine",
-      "issn": "2077-0383",
-      "subject": "医学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "引用操纵",
-      "publisher": "MDPI"
-    },
-    {
-      "name": "Journal of Personalized Medicine",
-      "issn": "2075-4426",
-      "subject": "医学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "引用操纵",
-      "publisher": "MDPI"
-    },
-    {
-      "name": "Radiologia Medica",
-      "issn": "0033-8362",
-      "subject": "医学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "引用操纵",
-      "publisher": "Springer"
-    },
-    {
-      "name": "Bioengineered",
-      "issn": "2165-5979",
-      "subject": "生物学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂",
-      "publisher": "Taylor & Francis"
-    },
-    {
-      "name": "Connection Science",
-      "issn": "0954-0091",
-      "subject": "计算机科学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂",
-      "publisher": "Taylor & Francis"
-    },
-    {
-      "name": "Multimedia Tools and Applications",
-      "issn": "1380-7501",
-      "subject": "计算机科学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂",
-      "publisher": "Springer"
-    },
-    {
-      "name": "Psychiatria Danubina",
-      "issn": "0353-5053",
-      "subject": "医学",
-      "year": "2024",
-      "risk_level": "高风险预警",
-      "reason": "论文工厂（连续多年预警）",
-      "publisher": "Medicinska Naklada"
-    },
-    {
-      "name": "Journal of Biobased Materials and Bioenergy",
-      "issn": "1556-6560",
-      "subject": "材料科学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂、中国作者占比畸高",
-      "publisher": "American Scientific Publishers"
-    },
-    {
-      "name": "Journal of Biomaterials and Tissue Engineering",
-      "issn": "2157-9083",
-      "subject": "医学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂、中国作者占比畸高",
-      "publisher": "American Scientific Publishers"
-    },
-    {
-      "name": "Journal of Biomedical Nanotechnology",
-      "issn": "1550-7033",
-      "subject": "医学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂、中国作者占比畸高",
-      "publisher": "American Scientific Publishers"
-    },
-    {
-      "name": "Journal of Nanoelectronics and Optoelectronics",
-      "issn": "1555-130X",
-      "subject": "工程技术",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂、中国作者占比畸高",
-      "publisher": "American Scientific Publishers"
-    },
-    {
-      "name": "Journal of Sensors",
-      "issn": "1687-725X",
-      "subject": "工程技术",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂、中国作者占比畸高",
-      "publisher": "Hindawi"
-    },
-    {
-      "name": "Materials Express",
-      "issn": "2158-5849",
-      "subject": "材料科学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂、中国作者占比畸高",
-      "publisher": "American Scientific Publishers"
-    },
-    {
-      "name": "Science of Advanced Materials",
-      "issn": "1947-2935",
-      "subject": "材料科学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "论文工厂、中国作者占比畸高",
-      "publisher": "American Scientific Publishers"
-    },
-    {
-      "name": "Alternative Therapies in Health and Medicine",
-      "issn": "1078-6791",
-      "subject": "医学",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "中国作者占比畸高",
-      "publisher": "InnoVision Health Media"
-    },
-    {
-      "name": "CMES-Computer Modeling in Engineering & Sciences",
-      "issn": "1526-1492",
-      "subject": "工程技术",
-      "year": "2024",
-      "risk_level": "预警",
-      "reason": "中国作者占比畸高",
-      "publisher": "Tech Science Press"
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "引用操纵、论文工厂"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
     },
     {
       "name": "Experimental and Therapeutic Medicine",
@@ -192,160 +214,2482 @@
       "year": "2024",
       "risk_level": "预警",
       "reason": "中国作者占比畸高",
-      "publisher": "Spandidos Publications"
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024",
+        "2020"
+      ]
     },
     {
-      "name": "Frontiers in Energy Research",
+      "name": "FRONTIERS IN ENERGY RESEARCH",
       "issn": "2296-598X",
-      "subject": "工程技术",
+      "subject": "",
       "year": "2024",
       "risk_level": "预警",
       "reason": "中国作者占比畸高",
-      "publisher": "Frontiers"
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
     },
     {
-      "name": "Mathematical Biosciences and Engineering",
+      "name": "FUEL",
+      "issn": "0016-2361",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "引用操纵",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "引用操纵"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "JOURNAL OF BIOBASED MATERIALS AND BIOENERGY",
+      "issn": "1556-6560",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂、中国作者占比畸高",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂、中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "Journal of Biomaterials and Tissue Engineering",
+      "issn": "2157-9083",
+      "subject": "医学",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂、中国作者占比畸高",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2023",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂、中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024",
+        "2023",
+        "2020"
+      ]
+    },
+    {
+      "name": "JOURNAL OF BIOMEDICAL NANOTECHNOLOGY",
+      "issn": "1550-7033",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂、中国作者占比畸高",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂、中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "Journal of Clinical Medicine",
+      "issn": "2077-0383",
+      "subject": "医学",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "引用操纵",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        },
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "引用操纵"
+        }
+      ],
+      "years": [
+        "2024",
+        "2020"
+      ]
+    },
+    {
+      "name": "JOURNAL OF NANOELECTRONICS AND OPTOELECTRONICS",
+      "issn": "1555-130X",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂、中国作者占比畸高",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂、中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "Journal of Personalized Medicine",
+      "issn": "2075-4426",
+      "subject": "医学",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "引用操纵",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        },
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "引用操纵"
+        }
+      ],
+      "years": [
+        "2024",
+        "2021"
+      ]
+    },
+    {
+      "name": "JOURNAL OF SENSORS",
+      "issn": "1687-725X",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂、中国作者占比畸高",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂、中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "MATERIALS EXPRESS",
+      "issn": "2158-5849",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂、中国作者占比畸高",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂、中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "MATHEMATICAL BIOSCIENCES AND ENGINEERING",
       "issn": "1547-1063",
-      "subject": "数学/生物",
+      "subject": "",
       "year": "2024",
       "risk_level": "预警",
       "reason": "中国作者占比畸高",
-      "publisher": "AIMS"
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
     },
     {
-      "name": "Tropical Journal of Pharmaceutical Research",
+      "name": "MULTIMEDIA TOOLS AND APPLICATIONS",
+      "issn": "1380-7501",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "PSYCHIATRIA DANUBINA",
+      "issn": "0353-5053",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "RADIOLOGIA MEDICA",
+      "issn": "0033-8362",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "引用操纵",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "引用操纵"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "SCIENCE OF ADVANCED",
+      "issn": "1947-2935",
+      "subject": "",
+      "year": "2024",
+      "risk_level": "预警",
+      "reason": "论文工厂、中国作者占比畸高",
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "论文工厂、中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
+    },
+    {
+      "name": "TROPICAL JOURNAL OF PHARMACEUTICAL RESEARCH",
       "issn": "1596-5996",
-      "subject": "医学/药学",
+      "subject": "",
       "year": "2024",
       "risk_level": "预警",
       "reason": "中国作者占比畸高",
-      "publisher": "Pharmacotherapy Group"
-    },
-    {
-      "name": "Journal of Environmental and Public Health",
-      "issn": "1687-9805",
-      "subject": "医学",
-      "year": "2023",
-      "risk_level": "高风险预警",
-      "reason": "批量论文涉及论文工厂",
-      "publisher": "Hindawi"
-    },
-    {
-      "name": "Pharmazie",
-      "issn": "0031-7144",
-      "subject": "医学",
-      "year": "2023",
-      "risk_level": "高风险预警",
-      "reason": "学术不端风险与批量发表",
-      "publisher": "Govi-Verlag"
-    },
-    {
-      "name": "Inorganic and Nano-Metal Chemistry",
-      "issn": "2470-1556",
-      "subject": "化学",
-      "year": "2023",
-      "risk_level": "高风险预警",
-      "reason": "论文工厂风险",
-      "publisher": "Taylor & Francis"
-    },
-    {
-      "name": "Journal of Structural Chemistry",
-      "issn": "0022-4766",
-      "subject": "化学",
-      "year": "2023",
-      "risk_level": "高风险预警",
-      "reason": "论文工厂风险",
-      "publisher": "Springer"
-    },
-    {
-      "name": "Microprocessors and Microsystems",
-      "issn": "0141-9331",
-      "subject": "计算机科学",
-      "year": "2023",
-      "risk_level": "高风险预警",
-      "reason": "同行评议被操纵、批量发表",
-      "publisher": "Elsevier"
+      "history": [
+        {
+          "year": "2024",
+          "subject": "",
+          "risk_level": "预警",
+          "reason": "中国作者占比畸高"
+        }
+      ],
+      "years": [
+        "2024"
+      ]
     },
     {
       "name": "Acta Medica Mediterranea",
-      "issn": "0393-6384",
+      "issn": "",
       "subject": "医学",
       "year": "2023",
-      "risk_level": "中风险预警",
-      "reason": "中国作者占比畸高",
-      "publisher": "Carbone Editore"
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        },
+        {
+          "year": "2023",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023",
+        "2020"
+      ]
+    },
+    {
+      "name": "AEROSPACE",
+      "issn": "2226-4310",
+      "subject": "工程技术",
+      "year": "2023",
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
     },
     {
       "name": "American Journal of Translational Research",
       "issn": "1943-8141",
       "subject": "医学",
       "year": "2023",
-      "risk_level": "中风险预警",
-      "reason": "发文量激增与质量管控风险",
-      "publisher": "e-Century Publishing"
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2023",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023",
+        "2020"
+      ]
     },
     {
-      "name": "Journal of Clinical Laboratory Analysis",
-      "issn": "0887-8013",
-      "subject": "医学",
-      "year": "2023",
-      "risk_level": "中风险预警",
-      "reason": "引用操纵与发文量激增",
-      "publisher": "Wiley"
-    },
-    {
-      "name": "World Journal of Clinical Cases",
-      "issn": "2307-8960",
-      "subject": "医学",
-      "year": "2023",
-      "risk_level": "中风险预警",
-      "reason": "中国作者占比畸高",
-      "publisher": "Baishideng"
-    },
-    {
-      "name": "Frontiers in Surgery",
-      "issn": "2296-875X",
-      "subject": "医学",
-      "year": "2023",
-      "risk_level": "低风险预警",
-      "reason": "大体量发文与学术影响力波动",
-      "publisher": "Frontiers"
-    },
-    {
-      "name": "Geofluids",
-      "issn": "1468-8115",
-      "subject": "地球科学",
-      "year": "2023",
-      "risk_level": "中风险预警",
-      "reason": "发文激增与同行评审操纵",
-      "publisher": "Hindawi"
-    },
-    {
-      "name": "Mathematical Problems in Engineering",
-      "issn": "1024-123X",
+      "name": "BUILDINGS",
+      "issn": "2075-5309",
       "subject": "工程技术",
       "year": "2023",
-      "risk_level": "中风险预警",
-      "reason": "同行评审异常",
-      "publisher": "Hindawi"
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
     },
     {
-      "name": "Computational and Mathematical Methods in Medicine",
-      "issn": "1748-670X",
-      "subject": "工程技术/医学",
+      "name": "COMPUTATIONAL AND MATHEMATICAL METHODS IN MEDICINE",
+      "issn": "",
+      "subject": "工程技术",
       "year": "2023",
-      "risk_level": "低风险预警",
-      "reason": "发文量激增",
-      "publisher": "Hindawi"
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
     },
     {
-      "name": "Energy Reports",
+      "name": "ECONOMIC RESEARCH- EKONOMSKA",
+      "issn": "",
+      "subject": "经济学",
+      "year": "2023",
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）（注：学校2023年PDF原件截断，完整刊名待对照官方原表确认）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "经济学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "ENERGY REPORTS",
       "issn": "2352-4847",
       "subject": "工程技术",
       "year": "2023",
-      "risk_level": "低风险预警",
-      "reason": "发文量激增",
-      "publisher": "Elsevier"
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "FOOD SCIENCE AND TECHNOLOGY",
+      "issn": "",
+      "subject": "农林科学",
+      "year": "2023",
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "农林科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "FRONTIERS IN",
+      "issn": "",
+      "subject": "医学",
+      "year": "2023",
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）（注：学校2023年PDF原件截断，完整刊名待对照官方原表确认）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "FRONTIERS IN EARTH SCIENCE",
+      "issn": "2296-6463",
+      "subject": "地球科学",
+      "year": "2023",
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "地球科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "FRONTIERS IN ENVIRONMENTAL SCIENCE",
+      "issn": "2296-665X",
+      "subject": "环境科学与生态学",
+      "year": "2023",
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "环境科学与生态学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "GEOFLUIDS",
+      "issn": "1468-8115",
+      "subject": "地球科学",
+      "year": "2023",
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "地球科学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "INORGANIC AND NANO- METAL CHEMISTRY",
+      "issn": "",
+      "subject": "化学",
+      "year": "2023",
+      "risk_level": "高",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "化学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "INTERNATIONAL JOURNAL OF CONTROL AUTOMATION AND SYSTEMS",
+      "issn": "1598-6446",
+      "subject": "计算机科学",
+      "year": "2023",
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "计算机科学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "International Journal of Electrochemical Science",
+      "issn": "1452-3981",
+      "subject": "化学",
+      "year": "2023",
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "化学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2020",
+          "subject": "化学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023",
+        "2020"
+      ]
+    },
+    {
+      "name": "JOURNAL OF CLINICAL LABORATORY ANALYSIS",
+      "issn": "0887-8013",
+      "subject": "医学",
+      "year": "2023",
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "JOURNAL OF ENVIRONMENTAL AND PUBLIC HEALTH",
+      "issn": "",
+      "subject": "农林科学",
+      "year": "2023",
+      "risk_level": "高",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "农林科学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "JOURNAL OF INDUSTRIAL AND MANAGEMENT OPTIMIZATION",
+      "issn": "1547-5816",
+      "subject": "地球科学",
+      "year": "2023",
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "地球科学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "JOURNAL OF STRUCTURAL",
+      "issn": "",
+      "subject": "化学",
+      "year": "2023",
+      "risk_level": "高",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：高）（注：学校2023年PDF原件截断，完整刊名待对照官方原表确认）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "化学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "MACHINES",
+      "issn": "2075-1702",
+      "subject": "工程技术",
+      "year": "2023",
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "MATHEMATICAL PROBLEMS IN ENGINEERING",
+      "issn": "",
+      "subject": "工程技术",
+      "year": "2023",
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2023",
+          "subject": "工程技术",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023",
+        "2020"
+      ]
+    },
+    {
+      "name": "Microprocessors and Microsystems",
+      "issn": "0141-9331",
+      "subject": "计算机科学",
+      "year": "2023",
+      "risk_level": "高",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "计算机科学",
+          "risk_level": "高",
+          "reason": ""
+        },
+        {
+          "year": "2023",
+          "subject": "环境科学与生态学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023",
+        "2021"
+      ]
+    },
+    {
+      "name": "MOBILE INFORMATION SYSTEMS",
+      "issn": "",
+      "subject": "计算机科学",
+      "year": "2023",
+      "risk_level": "低",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "计算机科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "Pharmazie",
+      "issn": "0031-7144",
+      "subject": "数学",
+      "year": "2023",
+      "risk_level": "高",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "高",
+          "reason": ""
+        },
+        {
+          "year": "2023",
+          "subject": "农林科学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023",
+        "2021"
+      ]
+    },
+    {
+      "name": "PSYCHIATRIA",
+      "issn": "",
+      "subject": "农林科学",
+      "year": "2023",
+      "risk_level": "高",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：高）（注：学校2023年PDF原件截断，完整刊名待对照官方原表确认）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "农林科学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "TEXTILE RESEARCH JOURNAL",
+      "issn": "0040-5175",
+      "subject": "材料科学",
+      "year": "2023",
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2023",
+          "subject": "材料科学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023"
+      ]
+    },
+    {
+      "name": "World Journal of Clinical Cases",
+      "issn": "",
+      "subject": "医学",
+      "year": "2023",
+      "risk_level": "中",
+      "reason": "入选2023年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2023",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2023",
+        "2021"
+      ]
+    },
+    {
+      "name": "Advances in Civil Engineering",
+      "issn": "1687-8086",
+      "subject": "工程技术",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2021",
+          "subject": "工程技术",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021",
+        "2020"
+      ]
+    },
+    {
+      "name": "Aging-US",
+      "issn": "",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021",
+        "2020"
+      ]
+    },
+    {
+      "name": "AIMS Mathematics",
+      "issn": "2473-6988",
+      "subject": "数学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Annals of Palliative Medicine",
+      "issn": "",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "BIOFACTORS",
+      "issn": "0951-6433",
+      "subject": "生物学",
+      "year": "2021",
+      "risk_level": "高",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "生物学",
+          "risk_level": "低",
+          "reason": ""
+        },
+        {
+          "year": "2021",
+          "subject": "计算机科学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021",
+        "2020"
+      ]
+    },
+    {
+      "name": "Biology-Basel",
+      "issn": "2079-7737",
+      "subject": "生物学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "生物学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Biomedicines",
+      "issn": "2227-9059",
+      "subject": "工程技术",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Cancer Cell International",
+      "issn": "1475-2867",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Cancer Management and Research",
+      "issn": "1179-1322",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "COMPLEXITY",
+      "issn": "1076-2787",
+      "subject": "工程技术",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        },
+        {
+          "year": "2021",
+          "subject": "",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021",
+        "2020"
+      ]
+    },
+    {
+      "name": "Discrete Dynamics in Nature and Society",
+      "issn": "1026-0226",
+      "subject": "生物学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "生物学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "EXPERIMENTAL AND MOLECULAR PATHOLOGY",
+      "issn": "0014-4800",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "高",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021",
+        "2020"
+      ]
+    },
+    {
+      "name": "Frontiers in Cell and Developmental Biology",
+      "issn": "2296-634X",
+      "subject": "生物学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "生物学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Frontiers in Medicine",
+      "issn": "2296-858X",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Frontiers in Molecular Biosciences",
+      "issn": "2296-889X",
+      "subject": "生物学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "生物学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Healthcare",
+      "issn": "2227-9032",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "International Journal of General Medicine",
+      "issn": "1178-7074",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Journal of Cancer",
+      "issn": "1837-9664",
+      "subject": "数学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Journal of Cellular and Molecular Medicine",
+      "issn": "1582-1838",
+      "subject": "数学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "JOURNAL OF INTERNATIONAL MEDICAL RESEARCH",
+      "issn": "0300-0605",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021",
+        "2020"
+      ]
+    },
+    {
+      "name": "Journal of Mathematics",
+      "issn": "2314-4629",
+      "subject": "数学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Life-Basel",
+      "issn": "2075-1729",
+      "subject": "生物学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "生物学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "MEDICAL SCIENCE MONITOR",
+      "issn": "1643-3750",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021",
+        "2020"
+      ]
+    },
+    {
+      "name": "Mitochondrial DNA Part B-Resources",
+      "issn": "2380-2359",
+      "subject": "计算机科学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "计算机科学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Molecular Medicine Reports",
+      "issn": "1791-2997",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021",
+        "2020"
+      ]
+    },
+    {
+      "name": "Molecular Therapy-Nucleic Acids",
+      "issn": "",
+      "subject": "数学",
+      "year": "2021",
+      "risk_level": "高",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "数学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "OncoTargets and Therapy",
+      "issn": "1178-6930",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        },
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021",
+        "2020"
+      ]
+    },
+    {
+      "name": "Scientific Programming",
+      "issn": "",
+      "subject": "计算机科学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "计算机科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Shock and Vibration",
+      "issn": "1070-9622",
+      "subject": "工程技术",
+      "year": "2021",
+      "risk_level": "中",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "工程技术",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Vaccines",
+      "issn": "2076-393X",
+      "subject": "医学",
+      "year": "2021",
+      "risk_level": "低",
+      "reason": "入选2021年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2021",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2021"
+      ]
+    },
+    {
+      "name": "Advances in Difference Equations",
+      "issn": "",
+      "subject": "数学",
+      "year": "2020",
+      "risk_level": "高",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "数学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Agronomy-Basel",
+      "issn": "2073-4395",
+      "subject": "农林科学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "农林科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "American Journal of Cancer Research",
+      "issn": "2156-6976",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Applied Sciences-Basel",
+      "issn": "2076-3417",
+      "subject": "工程技术",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Artificial Cells Nanomedicine and Biotechnology",
+      "issn": "2169-1401",
+      "subject": "工程技术",
+      "year": "2020",
+      "risk_level": "高",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Atmosphere",
+      "issn": "2073-4433",
+      "subject": "地球科学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "地球科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Biomed Research International",
+      "issn": "2314-6133",
+      "subject": "生物学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "生物学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "BIOMEDICINE & PHARMACOTHERAPY",
+      "issn": "0753-3322",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "BIOSCIENCE REPORTS",
+      "issn": "0144-8463",
+      "subject": "生物学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "生物学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Boundary Value Problems",
+      "issn": "1687-2770",
+      "subject": "数学",
+      "year": "2020",
+      "risk_level": "高",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "数学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "BRAZILIAN JOURNAL OF MEDICAL AND BIOLOGICAL RESEARCH",
+      "issn": "0100-879X",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Cancer Biomarkers",
+      "issn": "1574-0153",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Catalysts",
+      "issn": "2073-4344",
+      "subject": "化学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "化学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Cells",
+      "issn": "2073-4409",
+      "subject": "生物学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "生物学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Coatings",
+      "issn": "2079-6412",
+      "subject": "材料科学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "材料科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Desalination and Water Treatment",
+      "issn": "1944-3994",
+      "subject": "工程技术",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Electronics",
+      "issn": "2079-9292",
+      "subject": "工程技术",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Energies",
+      "issn": "1996-1073",
+      "subject": "工程技术",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "European Review for Medical and Pharmacological Sciences",
+      "issn": "",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "高",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "IEEE Access",
+      "issn": "2169-3536",
+      "subject": "计算机科学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "计算机科学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "International Journal of Clinical and Experimental Medicine",
+      "issn": "1940-5901",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "高",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "International Journal of Clinical and Experimental Pathology",
+      "issn": "1936-2625",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "高",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "INTERNATIONAL JOURNAL OF ENERGY RESEARCH",
+      "issn": "0363-907X",
+      "subject": "工程技术",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "International Journal of Environmental Research and Public Health",
+      "issn": "",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "INTERNATIONAL JOURNAL OF IMMUNOPATHOLOGY AND PHARMACOLOGY",
+      "issn": "0394-6320",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "INTERNATIONAL JOURNAL OF MOLECULAR MEDICINE",
+      "issn": "1107-3756",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "JOURNAL OF CELLULAR BIOCHEMISTRY",
+      "issn": "0730-2312",
+      "subject": "生物学",
+      "year": "2020",
+      "risk_level": "高",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "生物学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "JOURNAL OF CELLULAR PHYSIOLOGY",
+      "issn": "0021-9541",
+      "subject": "生物学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "生物学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "JOURNAL OF INEQUALITIES AND APPLICATIONS",
+      "issn": "1029-242X",
+      "subject": "数学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "数学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "JOURNAL OF NANOSCIENCE AND NANOTECHNOLOGY",
+      "issn": "",
+      "subject": "材料科学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "材料科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "LIFE SCIENCES",
+      "issn": "0024-3205",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Materials",
+      "issn": "1996-1944",
+      "subject": "材料科学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "材料科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Mathematics",
+      "issn": "2227-7390",
+      "subject": "数学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "数学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "MEDICINE",
+      "issn": "0025-7974",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "高",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：高）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "高",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Metals",
+      "issn": "2075-4701",
+      "subject": "材料科学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "材料科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Minerals",
+      "issn": "2075-163X",
+      "subject": "地球科学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "地球科学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "MOLECULES",
+      "issn": "1420-3049",
+      "subject": "化学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "化学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "NATURAL PRODUCT RESEARCH",
+      "issn": "1478-6419",
+      "subject": "化学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "化学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Oncology Letters",
+      "issn": "1792-1074",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "ONCOLOGY REPORTS",
+      "issn": "1021-335X",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "ONCOLOGY RESEARCH",
+      "issn": "0965-0407",
+      "subject": "医学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "医学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Plants-Basel",
+      "issn": "2223-7747",
+      "subject": "生物学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "生物学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Polymers",
+      "issn": "2073-4360",
+      "subject": "工程技术",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Processes",
+      "issn": "2227-9717",
+      "subject": "工程技术",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "SENSORS",
+      "issn": "1424-8220",
+      "subject": "工程技术",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "工程技术",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Sustainability",
+      "issn": "2071-1050",
+      "subject": "环境科学与生态学",
+      "year": "2020",
+      "risk_level": "中",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：中）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "环境科学与生态学",
+          "risk_level": "中",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Symmetry-Basel",
+      "issn": "2073-8994",
+      "subject": "综合性期刊",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "综合性期刊",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "Water",
+      "issn": "2073-4441",
+      "subject": "环境科学与生态学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "环境科学与生态学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
+    },
+    {
+      "name": "ZEITSCHRIFT FUR KRISTALLOGRAPHIE-NEW CRYSTAL STRUCTURES",
+      "issn": "1433-7266",
+      "subject": "化学",
+      "year": "2020",
+      "risk_level": "低",
+      "reason": "入选2020年中科院《国际期刊预警名单》（等级：低）",
+      "history": [
+        {
+          "year": "2020",
+          "subject": "化学",
+          "risk_level": "低",
+          "reason": ""
+        }
+      ],
+      "years": [
+        "2020"
+      ]
     }
   ]
 }

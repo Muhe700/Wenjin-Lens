@@ -75,26 +75,6 @@ def sanitize_user_id(user_id=None):
     return cleaned if cleaned else "default"
 
 
-def get_track_csv_path(user_id=None):
-    """获取追踪表 CSV 路径（统一存放在 data/track/ 或 data/track/users/{user_id}/）。"""
-    uid = sanitize_user_id(user_id)
-    if uid == "default":
-        return os.path.join(TRACK_DATA_DIR, "journal_track.csv")
-    user_dir = os.path.join(TRACK_DATA_DIR, "users", uid)
-    os.makedirs(user_dir, exist_ok=True)
-    return os.path.join(user_dir, "journal_track.csv")
-
-
-def get_track_xlsx_path(user_id=None):
-    """获取追踪表 Excel 路径（统一存放在 data/track/ 或 data/track/users/{user_id}/）。"""
-    uid = sanitize_user_id(user_id)
-    if uid == "default":
-        return os.path.join(TRACK_DATA_DIR, "journal_track.xlsx")
-    user_dir = os.path.join(TRACK_DATA_DIR, "users", uid)
-    os.makedirs(user_dir, exist_ok=True)
-    return os.path.join(user_dir, "journal_track.xlsx")
-
-
 def get_config_json_path():
     """获取配置文件路径（优先 config/config.json，后向兼容根目录）。"""
     primary = os.path.join(CONFIG_DIR, "config.json")
@@ -160,4 +140,76 @@ def get_gemini_base_url():
     if val:
         return val.rstrip("/")
     return "https://generativelanguage.googleapis.com"
+
+
+def get_tavily_api_key(explicit_key=None):
+    """安全读取 Tavily Search API Key（用于免绑卡实时联网检索）：
+    优先级：显式参数 > 系统环境变量 TAVILY_API_KEY > config/config.json > None。"""
+    if explicit_key and explicit_key.strip():
+        return explicit_key.strip()
+    key = os.getenv("TAVILY_API_KEY")
+    if key and key.strip():
+        return key.strip()
+    data = load_config_data()
+    val = data.get("tavily_api_key", "").strip()
+    if val and val != "YOUR_TAVILY_API_KEY_HERE":
+        return val
+    return None
+
+
+def get_gemini_proxy_token():
+    """读取 Cloudflare Worker 反代私有口令 (X-Proxy-Token)：
+    优先级：环境变量 GEMINI_PROXY_TOKEN > config/config.json 中的 gemini_proxy_token > None。"""
+    env_tok = os.getenv("GEMINI_PROXY_TOKEN")
+    if env_tok and env_tok.strip():
+        return env_tok.strip()
+    data = load_config_data()
+    val = str(data.get("gemini_proxy_token", "") or "").strip()
+    return val or None
+
+
+def get_refresh_api_token():
+    """可选的 /api/refresh 访问口令，防止公开部署时被恶意消耗外部 API 额度。"""
+    env_tok = os.getenv("REFRESH_API_TOKEN")
+    if env_tok and env_tok.strip():
+        return env_tok.strip()
+    data = load_config_data()
+    val = str(data.get("refresh_api_token", "") or "").strip()
+    return val or None
+
+
+def get_cors_allow_origins():
+    """读取 CORS 允许来源列表，支持通过环境变量 CORS_ALLOW_ORIGINS（逗号分隔）收紧。"""
+    raw = os.getenv("CORS_ALLOW_ORIGINS", "*").strip()
+    if not raw or raw == "*":
+        return ["*"]
+    origins = [item.strip() for item in raw.split(",") if item.strip()]
+    return origins or ["*"]
+
+
+def get_track_dir():
+    """动态获取追踪台账根目录（兼容运行时及测试 monkeypatch）。"""
+    return TRACK_DATA_DIR
+
+
+def get_track_csv_path(user_id=None):
+    """获取追踪表 CSV 路径（统一存放在 data/track/ 或 data/track/users/{user_id}/）。"""
+    track_dir = get_track_dir()
+    uid = sanitize_user_id(user_id)
+    if uid == "default":
+        return os.path.join(track_dir, "journal_track.csv")
+    user_dir = os.path.join(track_dir, "users", uid)
+    os.makedirs(user_dir, exist_ok=True)
+    return os.path.join(user_dir, "journal_track.csv")
+
+
+def get_track_xlsx_path(user_id=None):
+    """获取追踪表 Excel 路径（统一存放在 data/track/ 或 data/track/users/{user_id}/）。"""
+    track_dir = get_track_dir()
+    uid = sanitize_user_id(user_id)
+    if uid == "default":
+        return os.path.join(track_dir, "journal_track.xlsx")
+    user_dir = os.path.join(track_dir, "users", uid)
+    os.makedirs(user_dir, exist_ok=True)
+    return os.path.join(user_dir, "journal_track.xlsx")
 

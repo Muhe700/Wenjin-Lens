@@ -33,7 +33,7 @@ router = APIRouter(prefix="/api", tags=["官方目录与系统统计"])
 @router.get("/health")
 def health_check():
     """服务健康检查接口。"""
-    return {"status": "ok", "app": "Wenjin-Lens", "version": "2.2.0"}
+    return {"status": "ok", "app": "Wenjin-Lens", "version": "2.4.0"}
 
 
 @router.get("/catalog", response_model=CatalogResponseDTO)

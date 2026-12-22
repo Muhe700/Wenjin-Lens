@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="libs/element-plus.min.css">
   
   <!-- 引入模块化学术定制主题样式 (tokens.css + layout.css + components.css + theme) -->
-  <link rel="stylesheet" href="css/academic-theme.css">
+  <link rel="stylesheet" href="css/academic-theme.css?v=2.10">
 
   <!-- 引入 Chart.js 数据可视化库 (本地全量离线托管) -->
   <script src="libs/chart.umd.min.js"></script>
@@ -42,7 +42,7 @@
           <div class="brand-title-wrap">
             <div class="brand-title-row">
               <span class="brand-title">文津·选刊助手</span>
-              <span class="brand-badge">校办〔2020〕308号标准</span>
+              <span class="brand-badge">校办〔2022〕148号标准</span>
             </div>
             <div class="brand-sub">
               <span class="status-dot"></span>
@@ -84,7 +84,7 @@
       <!-- 仪表盘统计卡片条 (Stats Deck) -->
       <div class="stats-deck" :class="{ 'mobile-hidden': activeTab !== 'search' }">
         <!-- 统计 1: 广中医重要期刊基准 -->
-        <div class="stat-card-custom is-clickable" @click="openCatalogModal('gzucms')" title="点击预览广中医308号官方目录">
+        <div class="stat-card-custom is-clickable" @click="openCatalogModal('gzucms')" title="点击预览广中医附件1/308号官方目录">
           <div class="stat-header">
             <span class="stat-title">广中医重要期刊基准</span>
             <div class="stat-icon-wrap stat-icon-teal">
@@ -95,7 +95,7 @@
             <span class="stat-value">{{ stats.catalog_journals || 136 }}</span>
             <span class="stat-unit">种</span>
           </div>
-          <div class="stat-sub">校办〔2020〕308号官方目录库 · 点击预览全览 ↗</div>
+          <div class="stat-sub">校办〔2022〕148号（参照附件1/308号目录）· 预览 ↗</div>
         </div>
 
         <!-- 统计 2: 全国中文核心/CSCD扩充 -->
@@ -107,7 +107,7 @@
             </div>
           </div>
           <div class="stat-value-row">
-            <span class="stat-value">{{ stats.chinese_core_count || 27 }}</span>
+            <span class="stat-value">{{ stats.chinese_core_count || '—' }}</span>
             <span class="stat-unit">种</span>
           </div>
           <div class="stat-sub">中医药高被引全量覆盖 · 点击预览目录 ↗</div>
@@ -122,7 +122,7 @@
             </div>
           </div>
           <div class="stat-value-row">
-            <span class="stat-value" style="color:var(--brand-coral);">{{ stats.cas_warning_count || 38 }}</span>
+            <span class="stat-value" style="color:var(--brand-coral);">{{ stats.cas_warning_count || '—' }}</span>
             <span class="stat-unit" style="color:var(--brand-coral);">种</span>
           </div>
           <div class="stat-sub" style="color:var(--brand-coral);">实时学术合规风险阻断 · 点击查看名单 ↗</div>
@@ -147,28 +147,87 @@
       <!-- 视图 1: 选刊检索 -->
       <div v-show="activeTab === 'search'">
         <!-- 搜索输入操作面板 (Search Hero Card) -->
-        <div class="search-hero-card">
+        <div class="search-hero-card" ref="searchHeroRef">
           <div class="search-input-group">
-            <el-input
-              v-model="searchQuery"
-              class="search-input-large"
-              placeholder="输入期刊名称、ISSN、CN刊号或收录规则（如：中国中药杂志、1001-5302、北大核心、SCIE 1区）"
-              size="large"
-              clearable
-              @keyup.enter="handleSearch"
-            >
-              <template #prefix>
-                <el-icon style="font-size:18px; color:var(--text-muted);"><Search></Search></el-icon>
-              </template>
-            </el-input>
+            <div class="search-input-wrap">
+              <el-input
+                v-model="searchQuery"
+                class="search-input-large"
+                placeholder="输入期刊名称、简称、ISSN、CN刊号或收录规则（支持模糊检索）"
+                size="large"
+                clearable
+                @input="onSearchQueryInput"
+                @focus="onSearchInputFocus"
+                @keydown.down.prevent="moveSuggestCursor(1)"
+                @keydown.up.prevent="moveSuggestCursor(-1)"
+                @keydown.esc="closeSuggestions"
+                @keyup.enter="onSearchEnter"
+              >
+                <template #prefix>
+                  <el-icon style="font-size:18px; color:var(--text-muted);"><Search></Search></el-icon>
+                </template>
+              </el-input>
+
+              <!-- 模糊检索实时联想下拉面板 -->
+              <div
+                v-if="showSuggestions && (fuzzySuggestions.length > 0 || suggestLoading)"
+                class="fuzzy-suggest-panel"
+                role="listbox"
+                aria-label="模糊检索候选期刊"
+              >
+                <div class="fuzzy-suggest-header">
+                  <span v-if="suggestLoading">正在模糊匹配各大权威目录…</span>
+                  <span v-else>模糊匹配到 {{ fuzzySuggestions.length }} 本相关期刊（点击直达详情页）</span>
+                  <span style="font-size:11px;">↑↓ 选择 · Enter 确认</span>
+                </div>
+                <div
+                  v-for="(item, idx) in fuzzySuggestions"
+                  :key="item.name + '-' + idx"
+                  :class="['fuzzy-suggest-item', { 'is-active': idx === suggestActiveIndex }]"
+                  role="option"
+                  :aria-selected="idx === suggestActiveIndex"
+                  @mousedown.prevent="selectSuggestion(item)"
+                  @mouseenter="suggestActiveIndex = idx"
+                >
+                  <div class="fuzzy-suggest-main">
+                    <div class="fuzzy-suggest-name" v-html="highlightMatch(item.name, searchQuery)"></div>
+                    <div class="fuzzy-suggest-meta">
+                      <span v-if="item.issn">ISSN: {{ item.issn }}</span>
+                      <span v-if="item.issn && item.publisher"> · </span>
+                      <span v-if="item.publisher">{{ item.publisher }}</span>
+                      <span v-if="!item.issn && !item.publisher">{{ item.source_tag }}</span>
+                    </div>
+                  </div>
+                  <div class="fuzzy-suggest-badges">
+                    <el-tag size="small" effect="plain" type="info">{{ item.source_tag }}</el-tag>
+                    <el-tag v-if="item.level" size="small" :type="getLevelTagType(item.level)" effect="light">
+                      {{ item.level }}
+                    </el-tag>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             <div class="search-btns-row">
-              <el-button class="search-btn-primary" :loading="searching" :icon="Search" @click="handleSearch">
+              <el-button
+                class="search-btn-primary"
+                :loading="searching"
+                :disabled="searching || refreshing"
+                :icon="Search"
+                @click="handleSearch"
+              >
                 一键精准检索
               </el-button>
 
-              <el-button class="search-btn-secondary" :loading="refreshing" :icon="Connection" @click="handleRefresh" title="调用 Gemini 联网核验并同步 OpenAlex/DOAJ 权威事实数据">
-                联网深度查证
+              <el-button
+                class="search-btn-secondary"
+                :loading="refreshing"
+                :disabled="refreshing"
+                :icon="Connection"
+                @click="handleRefresh"
+                title="调用 Gemini 联网核验并同步 OpenAlex/DOAJ 权威事实数据"
+              >
+                {{ refreshing ? `核验中 ${refreshProgress}%` : '联网深度查证' }}
               </el-button>
             </div>
           </div>
@@ -194,11 +253,52 @@
           </div>
         </div>
 
+        <!-- 联网深度查证进度条面板 (Styled Native <progress> Bar + 防重复点击反馈) -->
+        <div
+          v-if="refreshProgressVisible"
+          :class="['refresh-progress-card', refreshStatus === 'error' ? 'is-error' : (refreshStatus === 'success' ? 'is-success' : '')]"
+          role="status"
+          aria-live="polite"
+        >
+          <div class="refresh-progress-header">
+            <div class="refresh-progress-title">
+              <el-icon v-if="refreshStatus === 'running'" class="is-loading"><Loading></Loading></el-icon>
+              <el-icon v-else-if="refreshStatus === 'success'" style="color:var(--brand-emerald);"><Check></Check></el-icon>
+              <el-icon v-else style="color:var(--brand-coral);"><WarningFilled></WarningFilled></el-icon>
+              <span>{{ refreshTargetName ? `正在联网深度查证《${refreshTargetName}》` : '联网深度查证' }}</span>
+            </div>
+            <div class="refresh-progress-meta">
+              <span>已用时 {{ refreshElapsedSec }}s</span>
+              <span class="refresh-progress-percent">{{ refreshProgress }}%</span>
+            </div>
+          </div>
+
+          <progress
+            class="wenjin-progress"
+            :class="refreshStatus === 'error' ? 'is-error' : (refreshStatus === 'success' ? 'is-success' : '')"
+            max="100"
+            :value="refreshProgress"
+            aria-label="联网深度查证进度"
+          ></progress>
+
+          <div class="refresh-progress-stage">
+            <span>{{ refreshStageText }}</span>
+            <span v-if="refreshStatus === 'running'" style="font-size:11.5px;">请勿重复点击，完成后将自动刷新结果</span>
+          </div>
+
+          <div class="refresh-progress-steps" v-if="refreshStatus === 'running'">
+            <span :class="['refresh-step-pill', refreshStep >= 1 ? (refreshStep > 1 ? 'is-done' : 'is-active') : '']">1. 刊号校验</span>
+            <span :class="['refresh-step-pill', refreshStep >= 2 ? (refreshStep > 2 ? 'is-done' : 'is-active') : '']">2. OpenAlex / DOAJ</span>
+            <span :class="['refresh-step-pill', refreshStep >= 3 ? (refreshStep > 3 ? 'is-done' : 'is-active') : '']">3. AI 指标核验</span>
+            <span :class="['refresh-step-pill', refreshStep >= 4 ? 'is-active' : '']">4. 回写知识库</span>
+          </div>
+        </div>
+
         <!-- 检索骨架屏 -->
         <el-skeleton :rows="8" animated v-if="searching" style="margin-bottom:24px;"></el-skeleton>
 
         <!-- 单条规则结果卡片 -->
-        <el-card shadow="hover" v-if="ruleResult" style="margin-bottom:24px; border-left:4px solid var(--el-color-primary);">
+        <el-card shadow="hover" v-if="ruleResult && !currentJournal" style="margin-bottom:24px; border-left:4px solid var(--el-color-primary);">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
             <div style="flex:1; min-width:0;">
               <div style="font-size:1.15rem; font-weight:600; margin-bottom:8px; color:var(--el-color-primary);">
@@ -237,7 +337,7 @@
                 :icon="Notebook"
                 @click="openCatalogModal('pkucore')"
               >
-                查看北大中文核心目录全景 (2,592本) ↗
+                查看北大中文核心目录全景 ({{ pkuTotalCount || '1,968' }}本) ↗
               </el-button>
               <el-button
                 v-else-if="ruleResult.target_tab === 'cscd' || (ruleResult.rule_key && ruleResult.rule_key.includes('cscd'))"
@@ -246,7 +346,7 @@
                 :icon="Collection"
                 @click="openCatalogModal('cscd')"
               >
-                查看 CSCD 引文数据库全景 (1,306本) ↗
+                查看 CSCD 引文数据库全景 ({{ cscdTotalCount || '1,501' }}本) ↗
               </el-button>
               <el-button
                 v-if="ruleResult.zone"
@@ -262,20 +362,53 @@
           </div>
         </el-card>
 
-        <!-- 候选期刊结果卡片 -->
-        <el-card shadow="hover" v-if="candidatesResult && candidatesResult.length" style="margin-bottom:24px; border-left:4px solid var(--el-color-warning);">
-          <div style="font-size:1rem; font-weight:600; margin-bottom:12px; color:var(--el-color-warning);">
-            <el-icon><List></List></el-icon> 检索到多个高相关候选期刊，请点击具体刊物查看：
+        <!-- 候选期刊结果卡片 (点击进入对应期刊详情信息页) -->
+        <el-card shadow="hover" v-if="candidatesResult && candidatesResult.length && !currentJournal" style="margin-bottom:24px; border-left:4px solid var(--el-color-warning);">
+          <div style="font-size:1rem; font-weight:600; margin-bottom:4px; color:var(--el-color-warning); display:flex; align-items:center; gap:6px;">
+            <el-icon><List></List></el-icon> 模糊检索到 {{ candidatesResult.length }} 本高相关候选期刊，点击进入对应期刊信息页：
           </div>
-          <el-space wrap>
-            <el-button v-for="c in candidatesResult" :key="c.name" @click="quickSearch(c.name)">
-              <strong>{{ c.name }}</strong> &nbsp;<span style="color:var(--el-text-color-secondary);">({{ c.publisher || '未明' }})</span>
-            </el-button>
-          </el-space>
+          <div class="candidate-grid">
+            <div
+              v-for="c in candidatesResult"
+              :key="c.name"
+              class="candidate-item-card"
+              @click="openJournalDetail(c.name)"
+            >
+              <div class="candidate-item-title">
+                <span>《{{ c.name }}》</span>
+                <el-tag v-if="c.level" size="small" :type="getLevelTagType(c.level)" effect="light">{{ c.level }}</el-tag>
+              </div>
+              <div class="candidate-item-sub">
+                <span v-if="c.source_tag">{{ c.source_tag }}</span>
+                <span v-if="c.source_tag && (c.issn || c.publisher)"> · </span>
+                <span v-if="c.issn">ISSN: {{ c.issn }}</span>
+                <span v-else-if="c.publisher">{{ c.publisher }}</span>
+              </div>
+            </div>
+          </div>
         </el-card>
 
-        <!-- 9 维核心选刊指标展示卡片 -->
-        <div v-if="currentJournal">
+        <!-- 层级 2: 期刊详细信息页面 -->
+        <div v-if="currentJournal" class="detail-view-container" ref="journalDetailRef">
+          <!-- 顶部面包屑与返回导航栏 -->
+          <div class="detail-breadcrumb-bar">
+            <div class="detail-breadcrumb-left">
+              <el-button size="small" plain :icon="ArrowLeft" @click="backToSearchHome">
+                返回检索结果
+              </el-button>
+              <div class="detail-breadcrumb-trail" aria-label="页面层级导航">
+                <span class="detail-breadcrumb-link" @click="backToSearchHome">选刊检索</span>
+                <span>/</span>
+                <span>期刊详情页</span>
+                <span>/</span>
+                <span class="detail-breadcrumb-current">《{{ currentJournal.name }}》</span>
+              </div>
+            </div>
+            <el-tag size="small" effect="plain" type="info" v-if="currentJournal.matched_by">
+              {{ currentJournal.matched_by }}
+            </el-tag>
+          </div>
+
           <!-- 期刊总览 Header Card -->
           <el-card shadow="hover" class="journal-showcase-card">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
@@ -323,8 +456,8 @@
                   <el-button :icon="ScaleToOriginal" @click="addToComparison(currentJournal)">
                     加入横向对比
                   </el-button>
-                  <el-button :icon="Refresh" @click="handleRefresh">
-                    深度联网查证
+                  <el-button :loading="refreshing" :disabled="refreshing" :icon="Refresh" @click="handleRefresh">
+                    {{ refreshing ? `查证中 ${refreshProgress}%` : '深度联网查证' }}
                   </el-button>
                 </div>
               </div>
@@ -337,34 +470,164 @@
                   effect="light"
                   class="level-badge-large index-clickable-tag"
                   @click="openCatalogModal('gzucms', currentJournal.name, getLevelCode(currentJournal))"
-                  title="点击在308号目录中定位该级别条目"
+                  title="点击在广中医148号（附件1/308号目录）中定位该级别条目"
                 >
                   <el-icon><Medal></Medal></el-icon> {{ getLevelLabel(currentJournal) }}
                 </el-tag>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:6px; cursor:pointer;" @click="openCatalogModal('rules', currentJournal.name)">
-                  广中医校办〔2020〕308号 认定标准 (查看对照表 ↗)
+                  广中医校办〔2022〕148号（参照附件1/308号目录）(查看对照表 ↗)
                 </div>
               </div>
             </div>
           </el-card>
 
-          <!-- 从高认定依据 Alert -->
+          <!-- 定级依据 / 置信状态 / 存疑与适用条件 Alert -->
           <el-alert
-            v-if="getReasons(currentJournal).length"
-            type="success"
+            v-if="getReasons(currentJournal).length || getDoubtReasons(currentJournal).length || getConditions(currentJournal).length || getWosStatusAlert(currentJournal)"
+            :type="getLevelAlertType(currentJournal)"
             :closable="false"
             show-icon
             style="margin-bottom: 20px;"
           >
             <template #title>
-              <strong>广中医重要期刊级别认定与升级规则依据：</strong>
+              <strong>
+                {{ getWosStatusAlert(currentJournal)
+                  ? `⚠️ 国际收录状态异常（${getWosStatusAlert(currentJournal)}）：请高度警惕并核验认定结果`
+                  : (getConfidence(currentJournal) === 'doubtful'
+                    ? '广中医重要期刊定级存疑 / 待核验提示：'
+                    : (getConfidence(currentJournal) === 'tentative'
+                      ? '广中医重要期刊暂定级别依据（过渡期提示）：'
+                      : '广中医重要期刊级别认定与升级规则依据：')) }}
+              </strong>
             </template>
             <ul style="margin:6px 0 0 16px; padding:0; line-height:1.7;">
-              <li v-for="(r, idx) in getReasons(currentJournal)" :key="idx">{{ r }}</li>
+              <li v-for="(r, idx) in getReasons(currentJournal)" :key="'r-' + idx">{{ r }}</li>
               <li v-if="isUpgraded(currentJournal)" style="font-weight:600; color:var(--brand-amber); cursor:pointer;" @click="openCatalogModal('rules', currentJournal.name)">
                 ★ 按目录备注1：本表中所列刊物如进入更高级别，则按高级别期刊认定。(点击查看规则对照表 ↗)
               </li>
+              <li v-for="(d, idx) in getDoubtReasons(currentJournal)" :key="'d-' + idx" style="font-weight:600;">
+                [核验提示] {{ d }}
+              </li>
+              <li v-for="(c, idx) in getConditions(currentJournal)" :key="'c-' + idx" style="color:var(--brand-amber); font-weight:600;">
+                [适用条件] {{ c }}
+              </li>
+              <li v-if="getReferenceTags(currentJournal).length">
+                [仅作参考标签（非148号文硬定级）] {{ getReferenceTags(currentJournal).join('；') }}
+              </li>
             </ul>
+            <!-- 仅在数据冲突/存疑/异常收录状态时按需展示：手动触发联网多重校验 -->
+            <div
+              v-if="canShowConflictVerify(currentJournal)"
+              style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(217, 119, 6, 0.35); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;"
+            >
+              <span style="font-size:12.5px; color:var(--text-secondary);">
+                检测到数据冲突或高风险状态：可按需触发定向取证（查询科睿唯安/EI/预警移出线索，仅手动点击消耗检索额度）。
+              </span>
+              <el-button
+                type="warning"
+                size="small"
+                :loading="conflictVerifying"
+                @click="handleVerifyConflict"
+              >
+                <el-icon v-if="!conflictVerifying"><Search></Search></el-icon>
+                <span>{{ conflictVerifying ? '正在联网多重校验中…' : (conflictVerifyResult ? '重新联网多重校验' : '联网多重校验') }}</span>
+              </el-button>
+            </div>
+          </el-alert>
+
+          <!-- 联网多重校验线索卡片（仅在用户手动触发且当前期刊存在冲突/高风险时展示） -->
+          <el-card
+            v-if="canShowConflictVerify(currentJournal) && (conflictVerifyResult || conflictVerifyError)"
+            shadow="never"
+            style="margin-bottom: 20px; border: 1px solid rgba(217, 119, 6, 0.45); background: rgba(254, 243, 199, 0.22);"
+          >
+            <template #header>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <div style="display:flex; align-items:center; gap:8px; font-weight:700; color:var(--text-primary);">
+                  <el-icon style="color:var(--brand-amber);"><WarningFilled></WarningFilled></el-icon>
+                  <span>联网多重校验线索卡片</span>
+                  <el-tag
+                    v-if="conflictVerifyResult"
+                    :type="getVerdictTagType(conflictVerifyResult.verdict)"
+                    size="small"
+                    effect="dark"
+                  >
+                    {{ conflictVerifyResult.verdict_label }}
+                  </el-tag>
+                </div>
+                <span v-if="conflictVerifyResult && conflictVerifyResult.checked_at" style="font-size:12px; color:var(--text-muted);">
+                  核验时间：{{ conflictVerifyResult.checked_at }}
+                </span>
+              </div>
+            </template>
+
+            <div v-if="conflictVerifyError && !conflictVerifyResult" style="color:var(--el-color-danger); font-size:13px;">
+              {{ conflictVerifyError }}
+            </div>
+
+            <div v-if="conflictVerifyResult">
+              <div style="font-size:13.5px; line-height:1.7; color:var(--text-primary); margin-bottom:12px;">
+                {{ conflictVerifyResult.summary }}
+              </div>
+
+              <div v-if="conflictVerifyResult.evidences && conflictVerifyResult.evidences.length" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                <div
+                  v-for="(ev, idx) in conflictVerifyResult.evidences"
+                  :key="'ev-' + idx"
+                  style="padding:8px 10px; border-radius:6px; background:var(--bg-card, #fff); border:1px solid var(--border-subtle, #e5e7eb);"
+                >
+                  <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:4px;">
+                    <el-tag :type="getTrustTagType(ev.trust_level)" size="small" effect="plain">
+                      {{ ev.trust_label }}
+                    </el-tag>
+                    <a
+                      :href="ev.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style="font-weight:600; font-size:13px; color:var(--brand-primary, #2563eb); text-decoration:none;"
+                    >
+                      {{ ev.title }} ↗
+                    </a>
+                    <span v-if="ev.domain" style="font-size:11.5px; color:var(--text-muted);">({{ ev.domain }})</span>
+                    <span v-if="ev.published_date" style="font-size:11.5px; color:var(--text-muted);">· {{ ev.published_date }}</span>
+                  </div>
+                  <div v-if="ev.snippet" style="font-size:12.5px; line-height:1.55; color:var(--text-secondary);">
+                    {{ ev.snippet }}
+                  </div>
+                </div>
+              </div>
+
+              <div v-else style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">
+                本次未抓取到可展示的外部原文链接，建议直接前往科睿唯安 MJL 或 EI 官方目录核实。
+              </div>
+
+              <div style="font-size:12px; line-height:1.6; color:#92400e; background:rgba(245, 158, 11, 0.12); padding:8px 10px; border-radius:6px;">
+                🔒 {{ conflictVerifyResult.safety_note }}
+              </div>
+            </div>
+          </el-card>
+
+          <!-- JCR 2025 与新锐学术分区 2026 辅助参考条 -->
+          <el-alert
+            v-if="getReferenceMetrics(currentJournal) && ((getReferenceMetrics(currentJournal).jcr_2025 && getReferenceMetrics(currentJournal).jcr_2025.quartile) || (getReferenceMetrics(currentJournal).xinrui_2026 && getReferenceMetrics(currentJournal).xinrui_2026.zone))"
+            type="info"
+            :closable="false"
+            show-icon
+            style="margin-bottom: 20px;"
+          >
+            <template #title>
+              <strong>辅助参考指标（不作为广中医期刊定级标准）：</strong>
+            </template>
+            <div style="margin-top:4px; display:flex; gap:12px; flex-wrap:wrap; font-size:13px;">
+              <span v-if="getReferenceMetrics(currentJournal).jcr_2025 && getReferenceMetrics(currentJournal).jcr_2025.quartile">
+                JCR 2025：<strong>{{ getReferenceMetrics(currentJournal).jcr_2025.quartile }}</strong>
+                <span v-if="getReferenceMetrics(currentJournal).jcr_2025.jif"> (JIF {{ getReferenceMetrics(currentJournal).jcr_2025.jif }})</span>
+              </span>
+              <span v-if="getReferenceMetrics(currentJournal).xinrui_2026 && getReferenceMetrics(currentJournal).xinrui_2026.zone">
+                新锐学术分区 2026：<strong>{{ getReferenceMetrics(currentJournal).xinrui_2026.zone }}</strong>
+                <span v-if="getReferenceMetrics(currentJournal).xinrui_2026.major">（{{ getReferenceMetrics(currentJournal).xinrui_2026.major }}）</span>
+              </span>
+            </div>
           </el-alert>
 
           <!-- 中科院预警 Alert -->
@@ -414,7 +677,7 @@
                     size="small"
                     effect="plain"
                     class="index-clickable-tag"
-                    @click="openCatalogModal(tag.includes('CSCD') ? 'cscd' : (tag.includes('北大') ? 'pkucore' : 'cscd'), currentJournal.name)"
+                    @click="openCatalogModal(getIndexTabForTag(tag), currentJournal.name)"
                     :title="'点击在对应目录中定位《' + currentJournal.name + '》的具体位置'"
                   >
                     {{ tag }} <el-icon style="margin-left:2px; font-size:10px;"><TopRight></TopRight></el-icon>
@@ -439,13 +702,13 @@
                   effect="light"
                   class="level-badge-large index-clickable-tag"
                   @click="openCatalogModal('gzucms', currentJournal.name, getLevelCode(currentJournal))"
-                  title="点击在308号目录中查看条目位置"
+                  title="点击在广中医148号（附件1/308号目录）中查看条目位置"
                 >
                   {{ getLevelLabel(currentJournal) }}
                 </el-tag>
               </div>
               <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                <span class="bento-sub-note">依据校办〔2020〕308号标准</span>
+                <span class="bento-sub-note">依据校办〔2022〕148号（附件1/308号目录）</span>
                 <el-button size="small" text type="primary" :icon="Position" @click="openCatalogModal('gzucms', currentJournal.name)">
                   在官方目录中定位 ↗
                 </el-button>
@@ -527,12 +790,12 @@
               <div class="bento-value-wrap">
                 <div v-if="isHttpUrl(getSubmissionUrl(currentJournal))">
                   <div class="submission-actions-row">
-                    <a :href="getSubmissionUrl(currentJournal)" target="_blank" class="submission-link-btn" rel="noopener noreferrer">
+                    <a :href="extractHttpUrl(getSubmissionUrl(currentJournal))" target="_blank" class="submission-link-btn" rel="noopener noreferrer">
                       <el-button type="primary" class="search-btn-primary submission-btn" :icon="TopRight">
                         直达官方采编投稿系统
                       </el-button>
                     </a>
-                    <el-button class="search-btn-secondary submission-btn" :icon="DocumentCopy" @click="copyText(getSubmissionUrl(currentJournal))">
+                    <el-button class="search-btn-secondary submission-btn" :icon="DocumentCopy" @click="copyText(extractHttpUrl(getSubmissionUrl(currentJournal)))">
                       复制投稿网址
                     </el-button>
                     <div class="submission-url-code">
@@ -747,12 +1010,12 @@
         <el-card shadow="hover" style="margin-bottom:20px; border:1px solid var(--el-border-color); border-radius:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
             <el-radio-group v-model="catalogLevelFilter" size="default">
-              <el-radio-button label="ALL">全部 (136)</el-radio-button>
-              <el-radio-button label="A1">A类1级 (3)</el-radio-button>
-              <el-radio-button label="A2">A类2级 (17)</el-radio-button>
-              <el-radio-button label="A3">A类3级 (45)</el-radio-button>
-              <el-radio-button label="A4">A类4级 (36)</el-radio-button>
-              <el-radio-button label="B">B类 (35)</el-radio-button>
+              <el-radio-button label="ALL">全部 ({{ gzucmsLevelCounts.ALL }})</el-radio-button>
+              <el-radio-button label="A1">A类1级 ({{ gzucmsLevelCounts.A1 }})</el-radio-button>
+              <el-radio-button label="A2">A类2级 ({{ gzucmsLevelCounts.A2 }})</el-radio-button>
+              <el-radio-button label="A3">A类3级 ({{ gzucmsLevelCounts.A3 }})</el-radio-button>
+              <el-radio-button label="A4">A类4级 ({{ gzucmsLevelCounts.A4 }})</el-radio-button>
+              <el-radio-button label="B">B类 ({{ gzucmsLevelCounts.B }})</el-radio-button>
             </el-radio-group>
 
             <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
@@ -912,7 +1175,7 @@
             <tr>
               <td class="matrix-label">官方投稿入口</td>
               <td v-for="item in comparisonList" :key="item.name" style="text-align:center;">
-                <el-link v-if="isHttpUrl(getSubmissionUrl(item))" :href="getSubmissionUrl(item)" target="_blank" type="primary">
+                <el-link v-if="isHttpUrl(getSubmissionUrl(item))" :href="extractHttpUrl(getSubmissionUrl(item))" target="_blank" type="primary">
                   直达系统
                 </el-link>
                 <span v-else style="color:var(--text-muted);">暂无</span>
@@ -939,7 +1202,7 @@
               <span>权威索引目录全景预览与跨目录期刊精准定位</span>
             </div>
             <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">
-              覆盖广中医308号官方目录、CSCD中国科学引文数据库、北大中文核心、中科院预警名单及认定折算对照表
+              覆盖广中医校办〔2022〕148号（附件1/308号目录）、CSCD（2025-2026）、北大核心（2023版）、中科院预警名单（2020-2025）及折算规则对照表
             </div>
           </div>
           <el-tag size="small" effect="plain" round>
@@ -1021,7 +1284,7 @@
                 class="index-clickable-tag"
                 @click="activeIndexTab = 'gzucms'"
               >
-                广中医308号目录：{{ locatorResult.matches.gzucms[0].position_desc }} ↗
+                广中医附件1/308号目录：{{ locatorResult.matches.gzucms[0].position_desc }} ↗
               </el-tag>
               <el-tag
                 v-if="locatorResult.matches.cscd && locatorResult.matches.cscd.length"
@@ -1066,19 +1329,19 @@
 
       <!-- 多目录全景选项卡 (Tabs) -->
       <el-tabs v-model="activeIndexTab" type="border-card" class="catalog-tabs-container" @tab-change="handleTabChange">
-        <!-- Tab 1: 广中医校办308号官方目录 (136种) -->
+        <!-- Tab 1: 广中医校办〔2022〕148号（附件1/308号目录） -->
         <el-tab-pane name="gzucms">
           <template #label>
-            <span><el-icon><School></School></el-icon> 广中医308号官方目录 (136种)</span>
+            <span><el-icon><School></School></el-icon> 广中医官方目录 (含规则 {{ gzucmsLevelCounts.ALL }} 项)</span>
           </template>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
             <el-radio-group v-model="catalogModalFilter" size="small">
-              <el-radio-button label="ALL">全部级别 (136)</el-radio-button>
-              <el-radio-button label="A1">A1 (3)</el-radio-button>
-              <el-radio-button label="A2">A2 (17)</el-radio-button>
-              <el-radio-button label="A3">A3 (45)</el-radio-button>
-              <el-radio-button label="A4">A4 (36)</el-radio-button>
-              <el-radio-button label="B">B类 (35)</el-radio-button>
+              <el-radio-button label="ALL">全部 ({{ gzucmsLevelCounts.ALL }})</el-radio-button>
+              <el-radio-button label="A1">A1 ({{ gzucmsLevelCounts.A1 }})</el-radio-button>
+              <el-radio-button label="A2">A2 ({{ gzucmsLevelCounts.A2 }})</el-radio-button>
+              <el-radio-button label="A3">A3 ({{ gzucmsLevelCounts.A3 }})</el-radio-button>
+              <el-radio-button label="A4">A4 ({{ gzucmsLevelCounts.A4 }})</el-radio-button>
+              <el-radio-button label="B">B类 ({{ gzucmsLevelCounts.B }})</el-radio-button>
             </el-radio-group>
             <div style="font-size:12.5px; color:var(--text-muted);">
               显示 {{ filteredGzucmsFlat.length }} 项期刊
@@ -1147,20 +1410,20 @@
           </div>
         </el-tab-pane>
 
-        <!-- Tab 2: CSCD 中国科学引文数据库 (2023-2024版，1,306种) -->
+        <!-- Tab 2: CSCD 中国科学引文数据库 (2025-2026版) -->
         <el-tab-pane name="cscd">
           <template #label>
-            <span><el-icon><Collection></Collection></el-icon> CSCD 引文数据库 (1,306种)</span>
+            <span><el-icon><Collection></Collection></el-icon> CSCD 引文数据库 ({{ cscdTotalCount || '1,501' }}种)</span>
           </template>
           <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px; line-height:1.6;">
-            中国科学院文献情报中心发布《中国科学引文数据库》(CSCD 2023-2024)。依据广中医校办〔2020〕308号文：<strong>CSCD核心库折算认定为A2级</strong>，<strong>CSCD扩展库折算认定为A4级</strong>。
+            中国科学院文献情报中心发布《中国科学引文数据库》(CSCD 2025-2026)。依据广中医校办〔2022〕148号（附件1/308号目录）：<strong>CSCD核心库折算认定为A2级</strong>，<strong>CSCD扩展库折算认定为A4级</strong>。
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
               <el-radio-group v-model="cscdTypeFilter" size="small" @change="cscdPage = 1">
-                <el-radio-button label="ALL">全部收录 (1,306)</el-radio-button>
-                <el-radio-button label="core">CSCD核心库 (973本·从高升A2)</el-radio-button>
-                <el-radio-button label="ext">CSCD扩展库 (333本·认定A4)</el-radio-button>
+                <el-radio-button label="ALL">全部收录 ({{ cscdTotalCount || '1,501' }})</el-radio-button>
+                <el-radio-button label="core">CSCD核心库 ({{ cscdCoreCount || '1,117' }}本·从高升A2)</el-radio-button>
+                <el-radio-button label="ext">CSCD扩展库 ({{ cscdExtCount || '384' }}本·认定A4)</el-radio-button>
               </el-radio-group>
               <el-input
                 v-model="cscdSearch"
@@ -1214,13 +1477,16 @@
             <el-table-column label="学科领域" width="160" show-overflow-tooltip>
               <template #default="scope">
                 <div>{{ scope.row.subject || '综合学科' }}</div>
-                <div v-if="scope.row.sub_subject" style="font-size:11.5px; color:var(--text-muted);">{{ scope.row.sub_subject }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="影响因子" width="140">
+            <el-table-column label="兼收核心 / 标签" min-width="170" show-overflow-tooltip>
               <template #default="scope">
-                <div style="font-size:12px;">复合: {{ scope.row.composite_if || '-' }}</div>
-                <div style="font-size:12px; color:var(--text-muted);">综合: {{ scope.row.comprehensive_if || '-' }}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                  <el-tag v-if="scope.row.pkucore" size="small" type="warning" effect="plain">北大核心</el-tag>
+                  <el-tag v-if="scope.row.cssci" size="small" type="primary" effect="plain">CSSCI</el-tag>
+                  <el-tag v-if="scope.row.cstpcd" size="small" type="info" effect="plain">科技核心(参考)</el-tag>
+                  <span v-if="!scope.row.pkucore && !scope.row.cssci && !scope.row.cstpcd" style="color:var(--text-muted); font-size:12px;">-</span>
+                </div>
               </template>
             </el-table-column>
             <el-table-column label="ISSN / CN" width="160">
@@ -1229,8 +1495,8 @@
                 <div style="font-size:12px;">CN: {{ scope.row.cn || '-' }}</div>
               </template>
             </el-table-column>
-            <el-table-column prop="publisher" label="主办单位" min-width="180" show-overflow-tooltip></el-table-column>
-            <el-table-column label="快捷操作" width="140" align="center">
+            <el-table-column prop="publisher" label="主办单位" min-width="160" show-overflow-tooltip></el-table-column>
+            <el-table-column label="快捷操作" width="105" align="center">
               <template #default="scope">
                 <el-button
                   size="small"
@@ -1240,16 +1506,6 @@
                 >
                   选刊核验
                 </el-button>
-                <el-link
-                  v-if="scope.row.submission_url"
-                  :href="scope.row.submission_url"
-                  target="_blank"
-                  type="info"
-                  style="margin-left:8px; font-size:12px;"
-                  title="在知网导航中查看"
-                >
-                  知网↗
-                </el-link>
               </template>
             </el-table-column>
           </el-table>
@@ -1265,13 +1521,13 @@
           </div>
         </el-tab-pane>
 
-        <!-- Tab 3: 北大中文核心期刊要目总览 (第10版，2,592种) -->
+        <!-- Tab 3: 北大中文核心期刊要目总览 (2023版) -->
         <el-tab-pane name="pkucore">
           <template #label>
-            <span><el-icon><Notebook></Notebook></el-icon> 北大中文核心要目总览 (2,592种)</span>
+            <span><el-icon><Notebook></Notebook></el-icon> 北大中文核心要目总览 ({{ pkuTotalCount || '1,968' }}种)</span>
           </template>
           <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px; line-height:1.6;">
-            北京大学图书馆编制《中文核心期刊要目总览》(第10版/2023-2024最新版)。依据广中医校办〔2020〕308号文：<strong>北大核心期刊折算认定为广中医A3级</strong>。
+            北京大学图书馆编制《中文核心期刊要目总览》(第10版/2023版)。依据广中医校办〔2022〕148号（附件1/308号目录）：<strong>北大核心期刊折算认定为广中医A3级</strong>。
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1282,7 +1538,7 @@
                 style="width:180px;"
                 @change="pkuPage = 1"
               >
-                <el-option label="全部学科领域 (2,592)" value="ALL"></el-option>
+                <el-option :label="`全部学科领域 (${pkuTotalCount || '1,968'})`" value="ALL"></el-option>
                 <el-option v-for="s in pkuSubjects" :key="s" :label="s" :value="s"></el-option>
               </el-select>
               <el-input
@@ -1337,13 +1593,17 @@
             <el-table-column label="学科领域" width="160" show-overflow-tooltip>
               <template #default="scope">
                 <div>{{ scope.row.subject || '综合学科' }}</div>
-                <div v-if="scope.row.sub_subject" style="font-size:11.5px; color:var(--text-muted);">{{ scope.row.sub_subject }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="影响因子" width="140">
+            <el-table-column label="兼收核心 / 标签" min-width="170" show-overflow-tooltip>
               <template #default="scope">
-                <div style="font-size:12px;">复合: {{ scope.row.composite_if || '-' }}</div>
-                <div style="font-size:12px; color:var(--text-muted);">综合: {{ scope.row.comprehensive_if || '-' }}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                  <el-tag v-if="scope.row.cscd_core" size="small" type="success" effect="plain">CSCD核心(A2)</el-tag>
+                  <el-tag v-else-if="scope.row.cscd_ext" size="small" type="info" effect="plain">CSCD扩展</el-tag>
+                  <el-tag v-if="scope.row.cssci" size="small" type="primary" effect="plain">CSSCI(A2)</el-tag>
+                  <el-tag v-if="scope.row.cstpcd" size="small" type="info" effect="plain">科技核心(参考)</el-tag>
+                  <span v-if="!scope.row.cscd_core && !scope.row.cscd_ext && !scope.row.cssci && !scope.row.cstpcd" style="color:var(--text-muted); font-size:12px;">-</span>
+                </div>
               </template>
             </el-table-column>
             <el-table-column label="ISSN / CN" width="160">
@@ -1352,8 +1612,8 @@
                 <div style="font-size:12px;">CN: {{ scope.row.cn || '-' }}</div>
               </template>
             </el-table-column>
-            <el-table-column prop="publisher" label="主办单位" min-width="180" show-overflow-tooltip></el-table-column>
-            <el-table-column label="快捷操作" width="140" align="center">
+            <el-table-column prop="publisher" label="主办单位" min-width="160" show-overflow-tooltip></el-table-column>
+            <el-table-column label="快捷操作" width="105" align="center">
               <template #default="scope">
                 <el-button
                   size="small"
@@ -1363,16 +1623,6 @@
                 >
                   选刊核验
                 </el-button>
-                <el-link
-                  v-if="scope.row.submission_url"
-                  :href="scope.row.submission_url"
-                  target="_blank"
-                  type="info"
-                  style="margin-left:8px; font-size:12px;"
-                  title="在知网导航中查看"
-                >
-                  知网↗
-                </el-link>
               </template>
             </el-table-column>
           </el-table>
@@ -1388,10 +1638,10 @@
           </div>
         </el-tab-pane>
 
-        <!-- Tab 4: 中科院国际期刊预警名单 (2024版) -->
+        <!-- Tab 4: 中科院国际期刊预警名单 (2020-2025合并去重) -->
         <el-tab-pane name="cas_warning">
           <template #label>
-            <span><el-icon><WarningFilled></WarningFilled></el-icon> 中科院国际预警名单 (38种)</span>
+            <span><el-icon><WarningFilled></WarningFilled></el-icon> 中科院国际预警名单 ({{ allIndexes.cas_warning.journals.length || stats.cas_warning_count || '135' }}种)</span>
           </template>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div style="font-size:13px; color:var(--brand-coral);">
@@ -1429,10 +1679,10 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="level" label="预警级别" width="110" align="center">
+            <el-table-column prop="risk_level" label="预警级别" width="110" align="center">
               <template #default="scope">
-                <el-tag size="small" type="danger">
-                  {{ scope.row.level || '高风险' }}
+                <el-tag size="small" :type="getWarningRiskTagType(scope.row.risk_level)">
+                  {{ scope.row.risk_level || '预警' }}
                 </el-tag>
               </template>
             </el-table-column>
@@ -1498,10 +1748,10 @@
                 <span style="font-size:13px; font-weight:600; color:var(--text-ink); white-space:nowrap;">中科院分区：</span>
                 <el-radio-group v-model="casZoneFilter" size="small" @change="casPage = 1; fetchCasJournals()">
                   <el-radio-button label="">全部分区</el-radio-button>
-                  <el-radio-button label="1">1区 (1,451本·从高升A1)</el-radio-button>
-                  <el-radio-button label="2">2区 (2,844本·从高升A2)</el-radio-button>
-                  <el-radio-button label="3">3区 (4,583本·认定A3)</el-radio-button>
-                  <el-radio-button label="4">4区 (12,894本·认定A3)</el-radio-button>
+                  <el-radio-button label="1">1区 (1,451本·SCIE/SSCI→A1)</el-radio-button>
+                  <el-radio-button label="2">2区 (2,844本·SCIE/SSCI→A2)</el-radio-button>
+                  <el-radio-button label="3">3区 (4,583本·SCIE/SSCI→A3)</el-radio-button>
+                  <el-radio-button label="4">4区 (12,894本·SCIE/SSCI→A4，ESCI未定级)</el-radio-button>
                 </el-radio-group>
               </div>
 
@@ -1560,6 +1810,9 @@
                 <el-tag v-if="scope.row.is_top" size="small" type="danger" effect="dark" style="margin-left:6px;">
                   TOP
                 </el-tag>
+                <el-tag v-if="scope.row.wos_status_alert" size="small" type="danger" effect="plain" style="margin-left:6px;">
+                  ⚠️ {{ scope.row.wos_status_alert }}
+                </el-tag>
               </template>
             </el-table-column>
             <el-table-column prop="category" label="中科院大类及分区" width="160" align="center">
@@ -1572,13 +1825,16 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="JIF影响因子 & JCR" width="160" align="center">
+            <el-table-column label="JIF / JCR / 新锐参考" width="175" align="center">
               <template #default="scope">
                 <div style="font-weight:600; color:var(--brand-primary); font-size:13px;">
                   {{ scope.row.jif || '未明' }}
                 </div>
                 <div style="font-size:11.5px; color:var(--text-muted);" v-if="scope.row.jcr_quartile">
                   JCR {{ scope.row.jcr_quartile }}
+                </div>
+                <div style="font-size:11px; color:var(--text-muted);" v-if="scope.row.xr_zone">
+                  新锐2026: {{ scope.row.xr_zone }}
                 </div>
               </template>
             </el-table-column>
@@ -1600,10 +1856,10 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="gzucms_level" label="广中医折算" width="115" align="center">
+            <el-table-column prop="gzucms_level" label="广中医折算" width="125" align="center">
               <template #default="scope">
                 <el-tag size="small" :type="getLevelTagType(scope.row.gzucms_level)">
-                  {{ scope.row.gzucms_level }}级
+                  {{ scope.row.gzucms_level && scope.row.gzucms_level.startsWith('A') ? scope.row.gzucms_level + '级' : (scope.row.gzucms_level || '未定级') }}
                 </el-tag>
               </template>
             </el-table-column>
@@ -1645,7 +1901,7 @@
           </template>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div style="font-size:13px; color:var(--text-muted);">
-              依据广中医校办〔2020〕308号文：SCI/SSCI分区、CSCD核心/扩展版、CSSCI及报刊理论文章等通用定级规则。
+              依据广中医校办〔2022〕148号（分类标准参照附件1/308号目录）：SCIE/SSCI分区、CSCD核心/扩展版、CSSCI及报刊理论文章等通用定级规则。
             </div>
             <div style="font-size:12.5px; color:var(--text-muted);">
               共 {{ filteredRulesList.length }} 项法定规则条目
@@ -1693,6 +1949,246 @@
       </el-tabs>
     </el-dialog>
 
+    <!-- 进站选刊参考与免责声明弹框 -->
+    <el-dialog
+      v-model="disclaimerDialogVisible"
+      class="disclaimer-dialog"
+      width="min(520px, 92vw)"
+      align-center
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="false"
+      aria-labelledby="disclaimer-dialog-title"
+    >
+      <template #header>
+        <div class="disclaimer-header">
+          <div class="disclaimer-icon-wrap">
+            <el-icon><InfoFilled></InfoFilled></el-icon>
+          </div>
+          <div>
+            <h3 id="disclaimer-dialog-title" class="disclaimer-title">选刊参考与免责声明</h3>
+            <p class="disclaimer-subtitle">文津·选刊助手 (Wenjin-Lens)</p>
+          </div>
+        </div>
+      </template>
+
+      <div class="disclaimer-body">
+        <p class="disclaimer-text">
+          本项目仅为同学们提供选刊参考，数据均来源于可靠渠道，但是本网站不对数据的真实性和可靠性负责，请同学们在最终投稿前亲自核验目标期刊相关信息。
+        </p>
+        <div class="disclaimer-tips">
+          <span>建议投稿前同步核验：目标期刊官网、最新收录目录及学校最新学术业绩认定通知。</span>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="disclaimer-footer">
+          <el-checkbox v-model="disclaimerDontShowAgain" class="disclaimer-checkbox">
+            下次进入不再提示
+          </el-checkbox>
+          <el-button type="primary" class="disclaimer-confirm-btn" @click="confirmDisclaimer">
+            我已知晓并继续
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 数据查询与定级流程图 & 权威数据来源说明 (Warm Canvas Editorial 风格) -->
+    <section class="methodology-section">
+      <!-- 卡片 1: 期刊查询与定级流程图 -->
+      <div class="methodology-card">
+        <div class="methodology-header">
+          <div>
+            <h3 class="methodology-title">期刊检索与定级仲裁流程</h3>
+            <p class="methodology-sub">单一规则源 · 多库证据汇聚 · 宁可不定级、标注存疑，绝不胡乱定级</p>
+          </div>
+          <span class="methodology-pill">148号文过渡期核验机制</span>
+        </div>
+
+        <div class="flow-svg-wrap">
+          <svg class="flow-svg" viewBox="0 0 1060 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文津选刊助手期刊检索与定级流程图">
+            <defs>
+              <marker id="wj-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--brand-primary)"/>
+              </marker>
+              <marker id="wj-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--text-light)"/>
+              </marker>
+            </defs>
+
+            <!-- Step 1: 用户输入 -->
+            <g>
+              <rect x="14" y="96" width="142" height="86" rx="12" fill="var(--bg-surface)" stroke="var(--brand-primary-border)" stroke-width="1.5"/>
+              <rect x="14" y="96" width="142" height="24" rx="12" fill="var(--brand-primary-subtle)"/>
+              <rect x="14" y="108" width="142" height="12" fill="var(--brand-primary-subtle)"/>
+              <text x="85" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="var(--brand-primary)">01 · 检索入口</text>
+              <text x="85" y="141" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-ink)">用户输入查询词</text>
+              <text x="85" y="160" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">刊名 / 别名 / ISSN / CN</text>
+              <text x="85" y="174" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">或收录索引规则词</text>
+            </g>
+
+            <!-- Arrow 1 -> 2 -->
+            <line x1="156" y1="139" x2="188" y2="139" stroke="var(--brand-primary)" stroke-width="1.5" marker-end="url(#wj-arrow)"/>
+
+            <!-- Step 2: 多库证据汇聚 -->
+            <g>
+              <rect x="192" y="18" width="232" height="242" rx="12" fill="var(--bg-surface)" stroke="var(--border-hairline)" stroke-width="1.5"/>
+              <rect x="192" y="18" width="232" height="26" rx="12" fill="var(--bg-canvas-soft)"/>
+              <rect x="192" y="32" width="232" height="12" fill="var(--bg-canvas-soft)"/>
+              <text x="308" y="35" text-anchor="middle" font-size="11" font-weight="600" fill="var(--text-body)">02 · 多库并发汇聚（不提前短路）</text>
+
+              <rect x="206" y="54" width="204" height="29" rx="6" fill="var(--brand-primary-subtle)" stroke="var(--brand-primary-border)" stroke-width="1"/>
+              <text x="308" y="72.5" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--brand-primary)">广中医附件1目录（136刊 · 27规则）</text>
+
+              <rect x="206" y="89" width="204" height="29" rx="6" fill="var(--brand-slate-subtle)" stroke="var(--brand-slate-border)" stroke-width="1"/>
+              <text x="308" y="107.5" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--brand-slate)">CSCD / CSSCI / 北大核心（4,094刊）</text>
+
+              <rect x="206" y="124" width="204" height="29" rx="6" fill="var(--brand-emerald-subtle)" stroke="var(--brand-emerald-border)" stroke-width="1"/>
+              <text x="308" y="142.5" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--brand-emerald)">EI Compendex 有效库（5,868刊）</text>
+
+              <rect x="206" y="159" width="204" height="29" rx="6" fill="var(--brand-amber-subtle)" stroke="var(--brand-amber-border)" stroke-width="1"/>
+              <text x="308" y="177.5" text-anchor="middle" font-size="11.5" font-weight="500" fill="var(--brand-amber)">中科院 2025 最后版（21,772刊）</text>
+
+              <rect x="206" y="194" width="204" height="25" rx="6" fill="var(--bg-canvas-soft)" stroke="var(--border-hairline)" stroke-width="1"/>
+              <text x="308" y="210" text-anchor="middle" font-size="10.5" fill="var(--text-body)">本地 KB 动态核验库（{{ stats.kb_records || 150 }}条）</text>
+
+              <rect x="206" y="225" width="204" height="25" rx="6" fill="var(--brand-coral-subtle)" stroke="var(--brand-coral-border)" stroke-width="1"/>
+              <text x="308" y="241" text-anchor="middle" font-size="10.5" font-weight="500" fill="var(--brand-coral)">预警名单（2020-2025）· EI 停录库</text>
+            </g>
+
+            <!-- Arrow 2 -> 3 -->
+            <line x1="424" y1="139" x2="456" y2="139" stroke="var(--brand-primary)" stroke-width="1.5" marker-end="url(#wj-arrow)"/>
+
+            <!-- Step 3: 统一规则引擎 -->
+            <g>
+              <rect x="460" y="72" width="188" height="134" rx="12" fill="var(--bg-surface)" stroke="var(--brand-primary)" stroke-width="1.5"/>
+              <rect x="460" y="72" width="188" height="26" rx="12" fill="var(--brand-primary)"/>
+              <rect x="460" y="86" width="188" height="12" fill="var(--brand-primary)"/>
+              <text x="554" y="89" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">03 · 唯一规则引擎定级</text>
+              <text x="554" y="121" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-ink)">compute_level()</text>
+              <line x1="478" y1="132" x2="630" y2="132" stroke="var(--border-soft)" stroke-width="1"/>
+              <text x="554" y="150" text-anchor="middle" font-size="11" fill="var(--text-body)">• 大类 / 小类均予认定（取最高）</text>
+              <text x="554" y="168" text-anchor="middle" font-size="11" fill="var(--text-body)">• 多索引命中从高仲裁（备注1）</text>
+              <text x="554" y="186" text-anchor="middle" font-size="11" fill="var(--text-body)">• 停录 / ESCI / 科技核心不强定级</text>
+            </g>
+
+            <!-- Arrows 3 -> 4 (3 branches) -->
+            <path d="M 648 118 L 668 118 L 668 62 L 686 62" fill="none" stroke="var(--brand-primary)" stroke-width="1.3" marker-end="url(#wj-arrow)"/>
+            <line x1="648" y1="139" x2="686" y2="139" stroke="var(--brand-primary)" stroke-width="1.3" marker-end="url(#wj-arrow)"/>
+            <path d="M 648 160 L 668 160 L 668 216 L 686 216" fill="none" stroke="var(--brand-primary)" stroke-width="1.3" marker-end="url(#wj-arrow)"/>
+
+            <!-- Step 4: 三态置信仲裁 -->
+            <g>
+              <rect x="690" y="34" width="166" height="56" rx="10" fill="var(--brand-emerald-subtle)" stroke="var(--brand-emerald-border)" stroke-width="1.3"/>
+              <text x="773" y="56" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--brand-emerald)">已确认 · verified</text>
+              <text x="773" y="74" text-anchor="middle" font-size="10.2" fill="var(--text-body)">官方离线库精确命中无冲突</text>
+
+              <rect x="690" y="111" width="166" height="56" rx="10" fill="var(--brand-amber-subtle)" stroke="var(--brand-amber-border)" stroke-width="1.3"/>
+              <text x="773" y="133" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--brand-amber)">暂定 · tentative</text>
+              <text x="773" y="151" text-anchor="middle" font-size="10.2" fill="var(--text-body)">依赖 2025 分区（过渡期提示）</text>
+
+              <rect x="690" y="188" width="166" height="56" rx="10" fill="var(--brand-coral-subtle)" stroke="var(--brand-coral-border)" stroke-width="1.3"/>
+              <text x="773" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--brand-coral)">存疑 · doubtful</text>
+              <text x="773" y="228" text-anchor="middle" font-size="10.2" fill="var(--text-body)">多源冲突 / 模糊 / 停录 / 仅参考</text>
+            </g>
+
+            <!-- Arrows 4 -> 5 -->
+            <path d="M 856 62 L 876 62 L 876 118 L 892 118" fill="none" stroke="var(--brand-primary)" stroke-width="1.3" marker-end="url(#wj-arrow)"/>
+            <line x1="856" y1="139" x2="892" y2="139" stroke="var(--brand-primary)" stroke-width="1.3" marker-end="url(#wj-arrow)"/>
+            <path d="M 856 216 L 876 216 L 876 160 L 892 160" fill="none" stroke="var(--brand-primary)" stroke-width="1.3" marker-end="url(#wj-arrow)"/>
+
+            <!-- Step 5: 结果输出 -->
+            <g>
+              <rect x="896" y="72" width="150" height="134" rx="12" fill="var(--bg-surface)" stroke="var(--brand-primary-border)" stroke-width="1.5"/>
+              <rect x="896" y="72" width="150" height="26" rx="12" fill="var(--brand-primary-subtle)"/>
+              <rect x="896" y="86" width="150" height="12" fill="var(--brand-primary-subtle)"/>
+              <text x="971" y="89" text-anchor="middle" font-size="11" font-weight="600" fill="var(--brand-primary)">04 · 决策输出</text>
+              <text x="971" y="121" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text-ink)">9 维选刊卡片</text>
+              <text x="971" y="142" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">A1~B 级别与依据</text>
+              <text x="971" y="159" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">预警 / 停录 / 限篇提示</text>
+              <text x="971" y="176" text-anchor="middle" font-size="10.5" fill="var(--text-muted)">沉淀至个人 Excel 台账</text>
+              <line x1="910" y1="186" x2="1032" y2="186" stroke="var(--border-soft)" stroke-dasharray="3,3"/>
+              <text x="971" y="199" text-anchor="middle" font-size="9.5" fill="var(--text-light)">附 JCR / 新锐辅助参考</text>
+            </g>
+
+            <!-- Bottom dashed note for auxiliary reference -->
+            <rect x="460" y="226" width="188" height="32" rx="6" fill="var(--bg-canvas-soft)" stroke="var(--border-hairline)" stroke-dasharray="4,3"/>
+            <text x="554" y="246" text-anchor="middle" font-size="10" fill="var(--text-muted)">辅助参考：JCR 2025 · 新锐 2026（不定级）</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 卡片 2: 权威数据来源与过渡期声明 -->
+      <div class="methodology-card">
+        <div class="methodology-header">
+          <div>
+            <h3 class="methodology-title">数据来源声明与版本说明</h3>
+            <p class="methodology-sub">所有核心定级数据均来自官方目录与最新开源整理版，并严格区分「定级依据」与「辅助参考」</p>
+          </div>
+          <span class="methodology-pill methodology-pill-amber">中科院分区停更 · 过渡期</span>
+        </div>
+
+        <div class="transition-banner">
+          <strong>过渡期重要说明：</strong>中国科学院文献情报中心期刊分区表在线服务已停更，本系统现以 <strong>2025 年最后发布版本</strong>为 SCIE / SSCI / A&amp;HCI 分区参考基准，学校学术业绩认定工作当前处于过渡期。实际成果认定请以学校最新正式通知及学位评定分委员会审核为准；<strong>JCR 2025 分区与新锐学术期刊分区（2026）仅作选刊辅助参考，不作为广中医期刊定级标准。</strong>
+        </div>
+
+        <div class="sources-grid">
+          <div class="source-item">
+            <div class="source-tag source-tag-primary">定级依据</div>
+            <div class="source-name">广中医校办〔2022〕148号及附件1</div>
+            <div class="source-desc">《广州中医药大学研究生申请硕士、博士学位取得学术业绩规定》（分类标准参照附件1重要期刊目录，136 刊 / 27 条规则）</div>
+          </div>
+
+          <div class="source-item">
+            <div class="source-tag source-tag-primary">学校原始数据</div>
+            <div class="source-name">广州中医药大学图书馆</div>
+            <div class="source-desc">
+              初始期刊目录与核验资料来源：
+              <a href="https://library.gzucm.edu.cn/xzzq/qkcx.htm" target="_blank" rel="noopener noreferrer" class="source-link">
+                library.gzucm.edu.cn/xzzq/qkcx.htm ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="source-item">
+            <div class="source-tag source-tag-primary">定级依据</div>
+            <div class="source-name">CSCD · CSSCI · 北大中文核心</div>
+            <div class="source-desc">CSCD 来源期刊（2025-2026）、CSSCI 来源及扩展版（2025-2026）、北大《中文核心期刊要目总览》（2023 版）</div>
+          </div>
+
+          <div class="source-item">
+            <div class="source-tag source-tag-amber">过渡期基准</div>
+            <div class="source-name">中科院期刊分区表（2025 最后版）</div>
+            <div class="source-desc">21,772 刊（含大类/小类 1~6 分区，按“大类小类均予认定”取最高；已忽略 2023 对比数据）</div>
+          </div>
+
+          <div class="source-item">
+            <div class="source-tag source-tag-emerald">定级依据</div>
+            <div class="source-name">EI Compendex 源刊清单（2026-08）</div>
+            <div class="source-desc">Elsevier Engineering Village 官方清单：有效收录 5,868 刊（含中文 384 刊），停录 227 刊单独隔离警示、不予定级</div>
+          </div>
+
+          <div class="source-item">
+            <div class="source-tag source-tag-coral">风险警示</div>
+            <div class="source-name">中科院《国际期刊预警名单》</div>
+            <div class="source-desc">覆盖 2020 / 2021 / 2023 / 2024 / 2025 年共 {{ stats.cas_warning_count || 135 }} 条去重预警记录，检索时自动通过 ISSN 与刊名比对阻断</div>
+          </div>
+
+          <div class="source-item">
+            <div class="source-tag source-tag-slate">仅作参考</div>
+            <div class="source-name">JCR 2025 · 新锐学术分区（2026）</div>
+            <div class="source-desc">JCR 2025（21,394 刊）与新锐学术 2026（21,529 刊），仅用于横向参考，不参与广中医级别判定</div>
+          </div>
+
+          <div class="source-item">
+            <div class="source-tag source-tag-slate">参考标签 / 核验</div>
+            <div class="source-name">科技核心 · 卓越计划 · Nature Index · 开放学术API</div>
+            <div class="source-desc">中国科技核心（2025 学术/科普卷）、卓越行动计划、Nature Index 仅作标签参考；动态指标由 OpenAlex / DOAJ / Gemini 辅助核验</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 底部 Footer -->
     <el-footer class="app-footer">
       <div class="footer-inner">
@@ -1700,7 +2196,7 @@
           <strong>文津·选刊助手 (Wenjin-Lens)</strong> &copy; 2026 | 面向广州中医药大学科研骨干与研究生的专业选刊决策系统
         </div>
         <div style="font-size:12px; color:var(--el-text-color-secondary);">
-          认定标准依据：《广州中医药大学重要期刊目录（试行）》（广中医校办〔2020〕308号） | 双模驱动：本地离线速查 + Google Gemini 深度核验
+          认定标准依据：《广州中医药大学研究生申请硕士、博士学位取得学术业绩规定》（广中医校办〔2022〕148号，分类参照附件1） | 数据来源：广中医图书馆等官方目录
         </div>
       </div>
     </el-footer>
@@ -1712,11 +2208,15 @@
   <script src="libs/element-plus-icons.iife.min.js"></script>
 
   <!-- 引入解耦的前端服务与各业务模块脚本 (通过标准化接口传输数据) -->
-  <script src="js/services/api.js"></script>
-  <script src="js/modules/theme.js"></script>
-  <script src="js/modules/formatters.js"></script>
-  <script src="js/modules/chart.js"></script>
-  <script src="js/modules/comparison.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/services/api.js?v=2.9"></script>
+  <script src="js/modules/theme.js?v=2.9"></script>
+  <script src="js/modules/formatters.js?v=2.9"></script>
+  <script src="js/modules/chart.js?v=2.9"></script>
+  <script src="js/modules/comparison.js?v=2.9"></script>
+  <script src="js/modules/search.js?v=2.9"></script>
+  <script src="js/modules/filter.js?v=2.9"></script>
+  <script src="js/modules/track.js?v=2.9"></script>
+  <script src="js/modules/catalog.js?v=2.9"></script>
+  <script src="js/app.js?v=2.10"></script>
 </body>
 </html>

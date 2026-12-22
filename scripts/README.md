@@ -1,39 +1,24 @@
-# 文津·选刊助手 (Wenjin-Lens) 数据构建脚本说明（scripts/）
+# 文津·选刊助手 (Wenjin-Lens) 数据构建与管理脚本说明（scripts/）
 
-本目录包含用于离线构建、同步与清洗学术目录数据库的 ETL 工具脚本。所有产物均已编译打包至 `data/` 目录，日常运行系统**无需**重复执行这些脚本；仅在需要更新底层索引大库时按需使用。
+日常运行系统**无需**重复执行以下脚本；仅在更新底层离线数据库或做一致性体检时使用。
 
----
+## 统一数据管理入口（推荐）
 
-## 脚本清单与功能索引
-
-| 脚本文件 | 产物目标路径 | 数据源与功能说明 | 运行依赖 |
-| :--- | :--- | :--- | :--- |
-| `build_catalog.py` | `data/catalog/journal_catalog.json`<br>`data/catalog/journal_catalog.csv` | 解析学校官方《广州中医药大学重要期刊目录（试行）》DOCX 文档，提取 136 本 B 类期刊及定级规则 | `python-docx` |
-| `build_cas_jcr.py` | `data/catalog/cas_jcr.db` | 从开源学术镜像拉取 JCR 2025 与中科院分区表，构建包含 21,000+ 期刊的 SQLite 离线数据库 | 标准库 (`sqlite3`, `urllib`) |
-| `build_chinese_core.py` | `data/catalog/chinese_core_journals.json` | 提取全国中文核心期刊与 CSCD 核心版精选库（中医药学与生物医学） | 标准库 |
-| `build_full_chinese_core.py` | `data/catalog/chinese_core_journals.json` | 全量构建全国中文核心期刊与 CSCD 离线大库（含多别名映射与综合学科） | 标准库 |
-| `build_medline.py` | `data/catalog/medline_journals.json` | 从美国国家医学图书馆 (NLM) 官方公开 FTP 服务器拉取并解析 MEDLINE 官方期刊库 | 标准库 (`urllib`) |
-
----
-
-## 使用指南
-
-### 1. 重新解析广中医 308 号文件
 ```bash
-python scripts/build_catalog.py data/raw/广中医重要期刊目录.docx data/catalog
+python scripts/manage_db.py status        # 查看全部离线库状态、记录数与大小
+python scripts/manage_db.py verify        # 执行数据一致性与防错体检
+python scripts/manage_db.py backup        # 备份全部离线库至 data/backup/<时间戳>/
+python scripts/manage_db.py rebuild cas   # 自动备份并重建中科院 2025 + JCR/新锐参考库
+python scripts/manage_db.py rebuild ei    # 自动备份并重建 EI Compendex 2026-08 库
+python scripts/manage_db.py rebuild all   # 依次重建 cas + ei 并自动体检
 ```
 
-### 2. 更新中科院 1~4 区 SQLite 离线数据库
-```bash
-python scripts/build_cas_jcr.py
-```
+## 单库构建脚本清单
 
-### 3. 重建全国中文核心库与别名映射
-```bash
-python scripts/build_full_chinese_core.py
-```
-
-### 4. 同步 MEDLINE 官方核心库
-```bash
-python scripts/build_medline.py
-```
+| 脚本文件 | 产物目标路径 | 说明 |
+| :--- | :--- | :--- |
+| `manage_db.py` | 调度全部离线库 | 轻量级统一数据管理 CLI（盘点 / 体检 / 备份 / 重建） |
+| `build_catalog.py` | `data/catalog/journal_catalog.json` | 解析广中医重要期刊目录（附件1）docx，提取 136 刊及 27 条定级规则 |
+| `rebuild_from_school_raw.py` | `data/catalog/chinese_core_journals.json`<br>`data/risk/cas_warning_journals.json` | 由学校原始目录（CSCD/CSSCI/北大核心/科技核心/卓越计划/NI/预警）重建核心库与预警库 |
+| `build_cas_jcr.py` | `data/catalog/cas_jcr.db` | 构建 2025 中科院最后发布版分区库（忽略 2023 对比表），并关联 JCR 2025 与新锐学术 2026 辅助参考 |
+| `build_ei.py` | `data/catalog/ei_compendex.json` | 解析 Elsevier Compendex 官方清单（2026-08），隔离有效源刊与已停止收录名单 |

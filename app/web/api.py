@@ -13,21 +13,23 @@ from fastapi.staticfiles import StaticFiles
 
 from fastapi.responses import FileResponse, Response
 
+from app.config import get_cors_allow_origins
 from app.web.routers import catalog_router, search_router, track_router
 
 app = FastAPI(
     title="文津·选刊助手 API (Wenjin-Lens)",
     description="面向高校教师与学术研究者的智能选刊与期刊等级核验 API 服务（模块化微内核架构）",
-    version="2.2.0",
+    version="2.4.0",
 )
 
 from starlette.middleware.gzip import GZipMiddleware
 
-# 允许跨域请求，保障前后端彻底解耦与独立部署
+# 跨域策略：默认允许任意来源但关闭凭据透传（兼容 X-User-ID 自定义头，避免 wildcard + credentials 风险）
+allow_origins = get_cors_allow_origins()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=allow_origins,
+    allow_credentials=(allow_origins != ["*"]),
     allow_methods=["*"],
     allow_headers=["*"],
 )

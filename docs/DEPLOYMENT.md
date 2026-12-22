@@ -146,7 +146,7 @@ sudo systemctl reload nginx
 
 针对实验室、教研室局域网内工作站或个人工作站部署：
 
-1. **双击运行**：直接双击项目根目录下的 `start_web.bat`。
+1. **双击运行**：直接双击项目 `bin\start_web.bat`。
 2. **局域网共享访问**：
    在命令行指定 `--host 0.0.0.0`：
    ```cmd

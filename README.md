@@ -2,16 +2,16 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python: 3.10+](https://img.shields.io/badge/Python-3.10%2B-brightgreen.svg)](https://www.python.org/)
-[![FastAPI: 2.2.0](https://img.shields.io/badge/FastAPI-2.2.0-009688.svg)](https://fastapi.tiangolo.com/)
+[![API: v2.4.0](https://img.shields.io/badge/API-v2.4.0-009688.svg)](https://fastapi.tiangolo.com/)
 [![Vue: 3.3.4](https://img.shields.io/badge/Vue-3.3.4-4FC08D.svg)](https://vuejs.org/)
 [![Element Plus: 2.4.4](https://img.shields.io/badge/Element%20Plus-2.4.4-409EFF.svg)](https://element-plus.org/)
 [![Offline: 100% Ready](https://img.shields.io/badge/Offline-100%25%20Ready-orange.svg)](#)
-[![Tests: 32 Passed](https://img.shields.io/badge/Tests-32%20Passed%20(1.5s)-success.svg)](tests/)
+[![Tests: Pytest](https://img.shields.io/badge/Tests-Pytest%20Suite-success.svg)](tests/)
 
 面向学术研究者与高校教师的智能选刊与期刊等级核验工具。输入期刊名称、ISSN / CN 刊号或收录索引关键词，即可一键检索并输出 **9 项核心选刊维度**：
 
 1. **收录索引**：SCIE / SSCI / CSCD / CSSCI / 北大核心 / EI 等权威数据库收录状态
-2. **广中医认定级别**：对照《广州中医药大学重要期刊目录（试行）》（广中医校办〔2020〕308号），判定 A类1级~4级、B类（校内限定）及规则升级依据
+2. **广中医认定级别**：对照《广州中医药大学研究生申请硕士、博士学位取得学术业绩规定》（广中医校办〔2022〕148号，分类标准参照附件1/308号目录），判定 A类1级~4级、B类（校内限定）及规则升级依据
 3. **期刊评分**：最新影响因子（JIF）、中科院分区（基础版/升级版，含大类与小类学科分区）
 4. **主编信息**：现任主编、共同主编及编委会依托单位
 5. **收稿方向**：办刊宗旨、重点收稿学科、主要常设栏目及篇幅/字数要求
@@ -119,7 +119,9 @@ Wenjin-Lens/
 │   ├── build_catalog.py  # 从 docx 重建 catalog 的自动化脚本
 │   ├── build_chinese_core.py # 中文核心期刊索引构建脚本
 │   ├── build_full_chinese_core.py # 全量中文核心与别名大库构建
-│   └── build_medline.py  # MEDLINE 核心医学库构建脚本
+│   ├── build_ei.py       # EI Compendex (2026-08) 有效与停录库构建
+│   ├── manage_db.py      # 统一离线库状态/体检/备份/重建 CLI
+│   └── rebuild_from_school_raw.py # 从校方原始 PDF/DOCX 重建核心与预警库
 ├── tests/                # 自动化回归测试套件 (Pytest)
 │   ├── conftest.py       # 全局测试配置与路径导入
 │   ├── test_api.py       # FastAPI RESTful 接口集成测试
@@ -127,22 +129,24 @@ Wenjin-Lens/
 │   ├── test_risk.py      # 中科院国际预警名单比对测试
 │   ├── test_rules.py     # 从高认定与规则仲裁引擎测试
 │   └── test_track.py     # 决策台账与多维筛选测试
+├── bin/                  # 一键启动脚本目录
+│   ├── start_web.bat     # Windows 一键启动脚本
+│   └── start_web.sh      # Linux / macOS 一键启动脚本
+├── docs/                 # 项目规范与运维文档中心
+│   ├── DESIGN.md         # 学术视觉系统设计规范
+│   ├── DEVELOPMENT.md    # 核心技术开发规范与架构说明
+│   └── DEPLOYMENT.md     # 生产环境部署与运维手册
 ├── Dockerfile            # 生产级多阶段容器化镜像构建规范
 ├── docker-compose.yml    # 一键容器编排与卷挂载配置
 ├── .dockerignore         # Docker 镜像构建忽略规约
 ├── .env.example          # 生产环境变量模板
 ├── .gitignore            # 严谨的敏感信息与隐私防护规则
 ├── pytest.ini            # Pytest 测试套件运行配置
-├── start_web.bat         # Windows 一键启动脚本
-├── start_web.sh          # Linux / macOS 一键启动脚本
 ├── web_app.py            # Web 服务启动入口（支持 HOST, PORT, WORKERS）
 ├── xuankan.py            # CLI 命令行入口（面向 JournalService 领域门面）
 ├── requirements.txt      # 核心生产运行依赖清单
 ├── requirements-dev.txt  # 开发与自动化测试依赖清单
 ├── LICENSE               # MIT 开源许可证
-├── DESIGN.md             # 学术视觉系统设计规范
-├── DEVELOPMENT.md        # 核心技术开发规范与架构说明
-├── DEPLOYMENT.md         # 生产环境部署与运维手册
 └── README.md             # 用户手册与全量维度说明
 ```
 
@@ -445,8 +449,8 @@ python web_app.py
 ## 快速启动与分享部署
 
 ### 方式一：Web 网页端一键启动（推荐）
-- **Windows 用户**：直接双击根目录下的 `start_web.bat`，系统将自动检查依赖并开启 Web 服务。
-- **Linux / macOS 用户**：运行 `./start_web.sh`。
+- **Windows 用户**：直接双击 `bin\start_web.bat`，系统将自动检查依赖并开启 Web 服务。
+- **Linux / macOS 用户**：运行 `./bin/start_web.sh`。
 - **命令行启动**：
   ```bash
   pip install -r requirements.txt
@@ -486,15 +490,15 @@ pytest tests -v
 ## 生产部署与运维指南
 
 有关在 Ubuntu/Debian/CentOS 服务器配置 Systemd 守护进程、Nginx 多微服务网关（子路径 `/wenjin/` 自动剥离）、Cloudflare Worker 免翻反代 Google Gemini API、全量静态 Zero-CDN 架构以及自动化持久化备份，请参阅专门的生产运维手册：
-👉 **[DEPLOYMENT.md](DEPLOYMENT.md)**
+👉 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**
 
 ---
 
 ## 开发者与维护指南
 
 有关系统架构演进模型、统一领域门面、Google AI Studio 提示词工程及代码迭代规范，请参阅专门的开发指南：
-👉 **[DEVELOPMENT.md](DEVELOPMENT.md)**
-👉 **[DESIGN.md](DESIGN.md)** (学术视觉设计系统规范)
+👉 **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**
+👉 **[docs/DESIGN.md](docs/DESIGN.md)** (学术视觉设计系统规范)
 👉 **[scripts/README.md](scripts/README.md)** (数据流水线 ETL 脚本说明)
 
 

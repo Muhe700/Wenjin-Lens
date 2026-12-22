@@ -5,7 +5,8 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$ROOT_DIR"
 
 echo "========================================================"
 echo "  文津·选刊助手 (Wenjin-Lens) Web 服务启动中..."
@@ -36,7 +37,7 @@ $PY_CMD -m pip install -r requirements.txt -q
 
 HOST="${HOST:-127.0.0.1}"
 PORT="${PORT:-8000}"
-WORKERS="${WORKERS:-2}"
+WORKERS="${WORKERS:-1}"
 
 echo ""
 echo "  访问地址: http://${HOST}:${PORT}"

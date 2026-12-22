@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   wenjin-lens:
     build:
@@ -15,11 +13,17 @@ services:
       - WORKERS=${WORKERS:-1}
       - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_BASE_URL=${GEMINI_BASE_URL:-}
+      - GEMINI_PROXY_TOKEN=${GEMINI_PROXY_TOKEN:-}
+      - GEMINI_ENABLE_SEARCH=${GEMINI_ENABLE_SEARCH:-}
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-}
+      - CORS_ALLOW_ORIGINS=${CORS_ALLOW_ORIGINS:-*}
+      - REFRESH_API_TOKEN=${REFRESH_API_TOKEN:-}
       - HTTPS_PROXY=${HTTPS_PROXY:-}
       - HTTP_PROXY=${HTTP_PROXY:-}
     volumes:
-      # 持久化个人选刊台账与本地配置
+      # 持久化个人选刊台账、动态知识库与本地配置
       - ./data/track:/app/data/track
+      - ./data/kb:/app/data/kb
       - ./config:/app/config
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]

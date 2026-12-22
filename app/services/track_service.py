@@ -5,18 +5,21 @@ app.services.track_service
 选刊追踪台账服务：管理 CSV/Excel 追踪表同步写入、自动首行冻结与多维条件筛选。
 """
 import csv
+import io
 import os
-from app.config import get_track_csv_path, get_track_xlsx_path
+import tempfile
+from app.config import get_track_csv_path, get_track_xlsx_path, sanitize_user_id
 from app.core.constants import (
     LEVEL_LABEL,
     LEVEL_ORDER,
     OWN_JOURNALS,
     TRACK_HEADERS,
 )
-from app.core.rules import index_summary
+from app.core.rules import compute_level, index_summary
+from app.services.kb_service import _file_lock, atomic_write_text, load_kb
 
 
-def build_track_row(journal_rec, kb_rec, catalog, best_level, kb_only=False):
+def build_track_row(journal_rec, kb_rec, catalog, best_level, kb_only=False, level_info=None):
     """由查询结果生成追踪表一行（严格对齐 12 列表头）。"""
     kb = kb_rec or {}
     basic = kb.get("basic") or {}
@@ -26,10 +29,12 @@ def build_track_row(journal_rec, kb_rec, catalog, best_level, kb_only=False):
     verified = bool(idx.get("indexes_verified"))
 
     name = journal_rec["name"]
-    if best_level:
+    if isinstance(level_info, dict) and level_info.get("label"):
+        level = level_info["label"]
+    elif best_level:
         level = LEVEL_LABEL.get(best_level, best_level)
     else:
-        level = "不符合/待核验"
+        level = "未定级/待核验"
 
     # B列: ISSN / CN
     issn_cn = []
@@ -69,7 +74,8 @@ def build_track_row(journal_rec, kb_rec, catalog, best_level, kb_only=False):
     note = []
     # 风险排查：中科院预警期刊
     from app.services.risk_service import check_cas_warning
-    warn = check_cas_warning(name, issn_val)
+    eissn_val = journal_rec.get("eissn") or basic.get("eissn")
+    warn = check_cas_warning(name, issn_val, extra_issns=[eissn_val] if eissn_val else None)
     if warn:
         note.append(f"⚠️中科院预警期刊({warn['reason']})")
 
@@ -81,22 +87,34 @@ def build_track_row(journal_rec, kb_rec, catalog, best_level, kb_only=False):
             note.append("按备注1升级认定")
     if kb_only and best_level:
         note.append("目录外按索引规则认定")
+    if isinstance(level_info, dict):
+        if level_info.get("confidence") == "doubtful":
+            note.append("存疑待核")
+        elif level_info.get("confidence") == "tentative":
+            note.append("暂定待核")
 
     if note and verify_str:
         verify_str = f"{verify_str} [{'; '.join(note)}]"
     elif note:
         verify_str = f"[{'; '.join(note)}]"
 
+    # 优先展示已获取的真实值（含 CAS 镜像 / DOAJ / OpenAlex），不再因 indexes_verified=False 全部遮蔽为“待核验”
+    jcr_if_val = if_.get("jcr_if") or ""
+    cas_zone_val = if_.get("cas_zone") or ""
+    editor_name_val = editor.get("name") or ""
+    scope_val = kb.get("scope") or ""
+    cycle_val = kb.get("review_cycle") or ""
+
     return {
         "期刊名称": name,
         "ISSN / CN": issn_cn_str,
         "收录索引": index_summary(kb_rec),
         "广中医认定级别": level,
-        "影响因子(JIF)": (if_.get("jcr_if") or "") if verified and if_ else "待核验",
-        "中科院分区": (if_.get("cas_zone") or "") if verified and if_ else "待核验",
-        "主编信息": (editor.get("name") or "") if verified and editor else "待核验",
-        "收稿方向": (kb.get("scope") or "") if verified and kb.get("scope") else "待核验",
-        "审稿周期": (kb.get("review_cycle") or "") if verified and kb.get("review_cycle") else "待核验",
+        "影响因子(JIF)": jcr_if_val if jcr_if_val else "待核验",
+        "中科院分区": cas_zone_val if cas_zone_val else "待核验",
+        "主编信息": editor_name_val if editor_name_val else "待核验",
+        "收稿方向": scope_val if scope_val else "待核验",
+        "审稿周期": cycle_val if cycle_val else "待核验",
         "出版方式与版面费": pub_apc_str,
         "投稿方式": sub_url,
         "核验日期与来源": verify_str,
@@ -108,7 +126,7 @@ def load_track(csv_path=None, user_id=None):
     target = csv_path or get_track_csv_path(user_id=user_id)
     if not os.path.exists(target):
         # 若指定了非默认用户但其目录尚无台账，返回空列表
-        if user_id:
+        if user_id and sanitize_user_id(user_id) != "default":
             return []
         # 兼容性检查：若 root 目录下有旧的 journal_track.csv，读取它
         root_old = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(target))), "journal_track.csv")
@@ -142,17 +160,16 @@ def load_track(csv_path=None, user_id=None):
     return clean_rows
 
 
-def save_track(rows, csv_path=None, xlsx_path=None, user_id=None):
-    """写 CSV（utf-8-sig）并同步生成带样式的 xlsx（首行冻结与筛选，支持多用户独立隔离）。"""
-    c_path = csv_path or get_track_csv_path(user_id=user_id)
-    x_path = xlsx_path or get_track_xlsx_path(user_id=user_id)
-    os.makedirs(os.path.dirname(c_path), exist_ok=True)
-    os.makedirs(os.path.dirname(x_path), exist_ok=True)
+def _write_track_files(rows, c_path, x_path):
+    """在已持有文件锁的前提下原子写入 CSV 与 XLSX。"""
+    os.makedirs(os.path.dirname(os.path.abspath(c_path)), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(x_path)), exist_ok=True)
 
-    with open(c_path, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=TRACK_HEADERS)
-        w.writeheader()
-        w.writerows(rows)
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=TRACK_HEADERS)
+    w.writeheader()
+    w.writerows(rows)
+    atomic_write_text(c_path, buf.getvalue(), encoding="utf-8-sig")
 
     try:
         import openpyxl
@@ -194,34 +211,72 @@ def save_track(rows, csv_path=None, xlsx_path=None, user_id=None):
         for row in ws.iter_rows(min_row=2):
             for cell in row:
                 cell.alignment = Alignment(vertical="top", wrap_text=True)
-        wb.save(x_path)
+
+        x_dir = os.path.dirname(os.path.abspath(x_path))
+        fd, tmp_xlsx = tempfile.mkstemp(prefix=".wenjin_", suffix=".xlsx.tmp", dir=x_dir)
+        os.close(fd)
+        try:
+            wb.save(tmp_xlsx)
+            import time
+            last_err = None
+            for attempt in range(8):
+                try:
+                    os.replace(tmp_xlsx, x_path)
+                    last_err = None
+                    break
+                except PermissionError as exc:
+                    last_err = exc
+                    time.sleep(0.05 * (attempt + 1))
+            if last_err is not None:
+                raise last_err
+        except Exception:
+            if os.path.exists(tmp_xlsx):
+                try:
+                    os.remove(tmp_xlsx)
+                except Exception:
+                    pass
+            raise
     except ImportError:
         pass
 
 
+def save_track(rows, csv_path=None, xlsx_path=None, user_id=None):
+    """原子加锁写 CSV（utf-8-sig）并同步生成带样式的 xlsx（首行冻结与筛选，支持多用户独立隔离）。"""
+    c_path = csv_path or get_track_csv_path(user_id=user_id)
+    x_path = xlsx_path or get_track_xlsx_path(user_id=user_id)
+    with _file_lock(c_path + ".lock"):
+        _write_track_files(rows, c_path, x_path)
+
+
 def upsert_track(row, csv_path=None, xlsx_path=None, user_id=None):
-    """幂等写入/更新追踪表。"""
-    rows = load_track(csv_path=csv_path, user_id=user_id)
-    for r in rows:
-        if r.get("期刊名称") == row["期刊名称"]:
-            r.update(row)
-            break
-    else:
-        rows.append(row)
-    save_track(rows, csv_path=csv_path, xlsx_path=xlsx_path, user_id=user_id)
+    """原子加锁、幂等写入/更新追踪表。"""
+    c_path = csv_path or get_track_csv_path(user_id=user_id)
+    x_path = xlsx_path or get_track_xlsx_path(user_id=user_id)
+    with _file_lock(c_path + ".lock"):
+        rows = load_track(csv_path=c_path, user_id=user_id)
+        for r in rows:
+            if r.get("期刊名称") == row["期刊名称"]:
+                r.update(row)
+                break
+        else:
+            rows.append(row)
+        _write_track_files(rows, c_path, x_path)
 
 
 def delete_track_row(journal_name: str, csv_path=None, xlsx_path=None, user_id=None):
-    """从追踪台账中删除指定期刊（支持精确及去除空格比对）。
+    """原子加锁从追踪台账中删除指定期刊（支持精确及去除空格比对）。
     返回: (found: bool, remaining_count: int)
     """
-    rows = load_track(csv_path=csv_path, user_id=user_id)
-    target_name = (journal_name or "").strip().lower()
-    new_rows = [r for r in rows if r.get("期刊名称", "").strip().lower() != target_name]
-    if len(new_rows) < len(rows):
-        save_track(new_rows, csv_path=csv_path, xlsx_path=xlsx_path, user_id=user_id)
-        return True, len(new_rows)
-    return False, len(rows)
+    c_path = csv_path or get_track_csv_path(user_id=user_id)
+    x_path = xlsx_path or get_track_xlsx_path(user_id=user_id)
+    with _file_lock(c_path + ".lock"):
+        rows = load_track(csv_path=c_path, user_id=user_id)
+        target_name = (journal_name or "").strip().lower()
+        new_rows = [r for r in rows if r.get("期刊名称", "").strip().lower() != target_name]
+        if len(new_rows) < len(rows):
+            _write_track_files(new_rows, c_path, x_path)
+            return True, len(new_rows)
+        return False, len(rows)
 
 
 def clear_track(csv_path=None, xlsx_path=None, user_id=None):
@@ -299,9 +354,26 @@ def get_filterable_rows(scope: str = "official", user_id=None):
     if scope == "track":
         return track_rows
 
+    import re
+    from app.core.rules import normalize
     from app.services.catalog_service import load_catalog, load_chinese_core
     catalog = load_catalog()
     chinese_core = load_chinese_core()
+    kb_records = (load_kb() or {}).get("records") or {}
+
+    core_by_name = {}
+    core_by_issn = {}
+    for cj in chinese_core:
+        cn_norm = normalize(cj.get("name", ""))
+        if cn_norm and cn_norm not in core_by_name:
+            core_by_name[cn_norm] = cj
+        for al in cj.get("aliases") or []:
+            an = normalize(al)
+            if an and an not in core_by_name:
+                core_by_name[an] = cj
+        c_issn = re.sub(r"[^0-9Xx]", "", str(cj.get("issn", ""))).upper()
+        if c_issn and c_issn not in core_by_issn:
+            core_by_issn[c_issn] = cj
 
     track_names = {r.get("期刊名称") for r in track_rows}
     all_rows = list(track_rows) if scope == "all" else []
@@ -312,48 +384,119 @@ def get_filterable_rows(scope: str = "official", user_id=None):
         if not name or name in seen_names:
             continue
         seen_names.add(name)
-        level_code = j.get("level", "B")
+        kb_rec = kb_records.get(name) or {}
+        kb_pub = kb_rec.get("publication_mode") or ""
+        kb_apc = kb_rec.get("apc_fee") or ""
+        if kb_pub and kb_apc:
+            pub_display = f"{kb_pub}；版面费: {kb_apc}"
+        elif kb_pub:
+            pub_display = kb_pub
+        elif kb_apc:
+            pub_display = f"版面费: {kb_apc}"
+        else:
+            pub_display = "待核验（请进入详情页查证）"
+
+        # 同步应用备注1“从高认定”升级规则（对齐 /api/search）
+        j_issn_clean = re.sub(r"[^0-9Xx]", "", str(j.get("issn", ""))).upper()
+        matched_core = core_by_issn.get(j_issn_clean) if j_issn_clean else None
+        if not matched_core:
+            matched_core = core_by_name.get(normalize(name))
+        upgrade_idx = {}
+        extra_core_tags = []
+        if matched_core:
+            upgrade_idx = {
+                "cscd_core": bool(matched_core.get("cscd_core")),
+                "cscd_ext": bool(matched_core.get("cscd_ext")),
+                "cssci_core": bool(matched_core.get("cssci")),
+                "cssci_ext": bool(matched_core.get("cssci_ext")),
+                "pkucore": bool(matched_core.get("pkucore")),
+            }
+            if matched_core.get("cscd_core"):
+                extra_core_tags.append("CSCD核心")
+            elif matched_core.get("cscd_ext"):
+                extra_core_tags.append("CSCD扩展")
+            if matched_core.get("cssci"):
+                extra_core_tags.append("CSSCI核心")
+            elif matched_core.get("cssci_ext"):
+                extra_core_tags.append("CSSCI扩展")
+            if matched_core.get("pkucore"):
+                extra_core_tags.append("北大核心")
+
+        calc_code, _, _ = compute_level(catalog, j, {"indexes": upgrade_idx} if upgrade_idx else None)
+        level_code = calc_code or j.get("level", "B")
         level_label = LEVEL_LABEL.get(level_code, j.get("category", "B类"))
         issn_parts = []
         if j.get("issn"):
             issn_parts.append(f"ISSN {j['issn']}")
         if j.get("cn"):
             issn_parts.append(f"CN {j['cn']}")
+        index_text = "广中医重要期刊目录（校办〔2022〕148号附件1/308号目录）"
+        if extra_core_tags:
+            index_text += "；" + "；".join(extra_core_tags)
 
         all_rows.append({
             "期刊名称": name,
             "ISSN / CN": " | ".join(issn_parts),
-            "收录索引": "广中医重要期刊目录（校办〔2020〕308号）",
+            "收录索引": index_text,
             "广中医认定级别": level_label,
-            "影响因子(JIF)": "官方直录",
-            "中科院分区": "-",
-            "主编信息": "-",
+            "影响因子(JIF)": (kb_rec.get("impact_factor") or {}).get("jcr_if") or "官方直录",
+            "中科院分区": (kb_rec.get("impact_factor") or {}).get("cas_zone") or "-",
+            "主编信息": (kb_rec.get("editor_in_chief") or {}).get("name") or "-",
             "收稿方向": f"{j.get('category', '')}；主办单位：{j.get('publisher', '')}",
-            "审稿周期": "同行评议",
-            "出版方式与版面费": "传统订阅 / 常规版面费",
-            "投稿方式": j.get("remark", ""),
-            "核验日期与来源": "校办〔2020〕308号官方目录",
+            "审稿周期": kb_rec.get("review_cycle") or "待核验",
+            "出版方式与版面费": pub_display,
+            "投稿方式": kb_rec.get("submission_url") or j.get("remark", ""),
+            "核验日期与来源": "校办〔2022〕148号附件1/308号目录",
         })
 
     for cj in chinese_core:
         name = cj.get("name")
         if not name or name in seen_names:
             continue
+        idx_obj = {
+            "cscd_core": bool(cj.get("cscd_core")),
+            "cscd_ext": bool(cj.get("cscd_ext")),
+            "cssci_core": bool(cj.get("cssci")),
+            "cssci_ext": bool(cj.get("cssci_ext")),
+            "pkucore": bool(cj.get("pkucore")),
+        }
+        calc_code, _, _ = compute_level(catalog, None, {"indexes": idx_obj})
+        # scope='official' 仅纳入符合 148/308 号文正式定级的期刊，排除仅含科技核心/Nature Index 等参考标签的未定级刊
+        if not calc_code:
+            continue
         seen_names.add(name)
-        calc_level = "A类2级" if cj.get("cscd_core") else ("A类3级" if cj.get("pkucore") else "A类4级")
+        calc_label = LEVEL_LABEL.get(calc_code, calc_code)
+        idx_tags = []
+        if cj.get("cscd_core"):
+            idx_tags.append("CSCD核心")
+        elif cj.get("cscd_ext"):
+            idx_tags.append("CSCD扩展")
+        if cj.get("cssci"):
+            idx_tags.append("CSSCI核心")
+        elif cj.get("cssci_ext"):
+            idx_tags.append("CSSCI扩展")
+        if cj.get("pkucore"):
+            idx_tags.append("北大核心")
+        if cj.get("cstpcd"):
+            idx_tags.append("科技核心(参考)")
+        if cj.get("nature_index"):
+            idx_tags.append("Nature Index(参考)")
+
+        kb_rec = kb_records.get(name) or {}
+        pub_display = kb_rec.get("publication_mode") or cj.get("publication_mode") or "待核验"
         all_rows.append({
             "期刊名称": name,
             "ISSN / CN": f"ISSN {cj.get('issn', '')} | CN {cj.get('cn', '')}",
-            "收录索引": "全国中文核心 / CSCD数据库收录",
-            "广中医认定级别": calc_level,
-            "影响因子(JIF)": "核心收录",
-            "中科院分区": "-",
-            "主编信息": cj.get("editor", {}).get("name", "-"),
+            "收录索引": "；".join(idx_tags) or "中文核心扩充库",
+            "广中医认定级别": calc_label,
+            "影响因子(JIF)": (kb_rec.get("impact_factor") or {}).get("jcr_if") or "待核验",
+            "中科院分区": (kb_rec.get("impact_factor") or {}).get("cas_zone") or "-",
+            "主编信息": (kb_rec.get("editor_in_chief") or {}).get("name") or (cj.get("editor") or {}).get("name", "-"),
             "收稿方向": f"学科分类：{cj.get('subject', '')}；{cj.get('scope', '')}",
-            "审稿周期": cj.get("review_cycle", "同行评议"),
-            "出版方式与版面费": cj.get("publication_mode", "传统订阅制"),
-            "投稿方式": cj.get("submission_url", ""),
-            "核验日期与来源": "中文核心/CSCD官方数据",
+            "审稿周期": kb_rec.get("review_cycle") or cj.get("review_cycle") or "待核验",
+            "出版方式与版面费": pub_display,
+            "投稿方式": kb_rec.get("submission_url") or cj.get("submission_url", ""),
+            "核验日期与来源": "中文核心/CSCD/CSSCI官方目录",
         })
 
     return all_rows

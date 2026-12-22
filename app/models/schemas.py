@@ -22,10 +22,14 @@ class JournalBasicDTO(BaseModel):
 
 class LevelInfoDTO(BaseModel):
     """广中医重要期刊评级认定结果。"""
-    level: Optional[str] = Field(None, description="最终认定级别代码 (A1/A2/A3/A4/B)，若待核验/未符合则为 None")
-    label: str = Field(..., description="评级中文描述 (如: A类1级 (顶尖权威) 或 不符合/待核验)")
+    level: Optional[str] = Field(None, description="最终认定级别代码 (A1/A2/A3/A4/B)，若存疑/待核验/未符合则为 None")
+    label: str = Field(..., description="评级中文描述 (如: A类1级 或 存疑/暂不定级)")
     reasons: List[str] = Field(default_factory=list, description="定级与升级规则判定依据列表")
     upgraded: bool = Field(default=False, description="是否触发了备注1升级从高认定")
+    confidence: str = Field(default="verified", description="定级置信状态: verified / tentative / doubtful")
+    doubt_reasons: List[str] = Field(default_factory=list, description="存疑或待核验原因列表")
+    conditions: List[str] = Field(default_factory=list, description="备注与适用条件提示")
+    reference_tags: List[str] = Field(default_factory=list, description="仅作参考、不参与308号文硬定级的学术标签")
 
 
 class WarningInfoDTO(BaseModel):
@@ -47,6 +51,13 @@ class JournalCandidateDTO(BaseModel):
     publisher: Optional[str] = Field(None, description="主办或出版机构")
     issn: Optional[str] = Field(None, description="刊号")
     level: Optional[str] = Field(None, description="目录级别")
+
+
+class JournalSuggestResponseDTO(BaseModel):
+    """模糊检索实时联想建议响应契约。"""
+    query: str = Field(..., description="查询关键词")
+    total: int = Field(0, description="返回建议总数")
+    suggestions: List[Dict[str, Any]] = Field(default_factory=list, description="模糊匹配建议列表")
 
 
 class SearchResponseDTO(BaseModel):
@@ -90,6 +101,33 @@ class RefreshResponseDTO(BaseModel):
     data: Dict[str, Any] = Field(default_factory=dict, description="回写至知识库的 9 维核心指标")
     open_academic: Optional[Dict[str, Any]] = Field(None, description="免Key开放学术生态 (OpenAlex/DOAJ) 事实数据")
     message: Optional[str] = Field(None, description="执行说明")
+
+
+class ConflictEvidenceDTO(BaseModel):
+    """冲突联网多重校验单条取证线索。"""
+    title: str = Field(..., description="来源网页标题")
+    url: str = Field(..., description="来源原文链接")
+    domain: str = Field("", description="来源域名")
+    trust_level: str = Field("low", description="来源可信度级别: high / medium / low")
+    trust_label: str = Field("一般网络源", description="来源可信度中文标签")
+    published_date: Optional[str] = Field(None, description="发布时间（若有）")
+    snippet: str = Field("", description="检索摘要片段")
+
+
+class ConflictVerifyResponseDTO(BaseModel):
+    """冲突/高风险时的定向联网多重校验响应契约（只读证据链，带非对称安全锁）。"""
+    status: str = Field(..., description="核验状态: success / error")
+    journal: str = Field(..., description="核验目标期刊名称")
+    issn: Optional[str] = Field(None, description="目标期刊 ISSN")
+    verdict: str = Field("inconclusive", description="综合线索结论: suspected_delisted / suspected_on_hold / suspected_active / inconclusive")
+    verdict_label: str = Field(..., description="结论中文标签")
+    risk_escalation: bool = Field(False, description="是否触发高风险升级警示（仅官方/权威源确认异常时为 True）")
+    summary: str = Field(..., description="客观线索摘要")
+    checked_at: str = Field(..., description="核验时间戳")
+    queries_used: List[str] = Field(default_factory=list, description="本次执行的定向检索词列表")
+    used_ai_synthesis: bool = Field(False, description="是否使用了 AI 对检索线索进行摘要")
+    evidences: List[ConflictEvidenceDTO] = Field(default_factory=list, description="按可信度排序的原始来源证据链")
+    safety_note: str = Field(..., description="非对称安全锁说明（绝不自动升级官方定级）")
 
 
 class TrackResponseDTO(BaseModel):

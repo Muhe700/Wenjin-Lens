@@ -14,7 +14,7 @@ import urllib.parse
 import urllib.request
 from app.config import get_proxy
 
-POLITE_USER_AGENT = "WenjinLens/2.1 (mailto:academic-lens@wenjin.edu.cn; Pair-Programming Academic Tool)"
+POLITE_USER_AGENT = "WenjinLens/2.4.0 (mailto:academic-lens@wenjin.edu.cn; Pair-Programming Academic Tool)"
 
 
 def _get_opener():

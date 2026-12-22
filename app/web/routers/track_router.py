@@ -9,11 +9,12 @@ import os
 from typing import Optional
 from urllib.parse import quote
 from fastapi import APIRouter, Header, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 
-from app.config import get_track_xlsx_path
+from app.config import get_track_csv_path, get_track_xlsx_path, sanitize_user_id
 from app.models.schemas import TrackActionResponseDTO, TrackResponseDTO
 from app.services.journal_service import JournalService
+from app.services.kb_service import _file_lock
 from app.services.track_service import (
     clear_track,
     delete_track_row,
@@ -90,11 +91,15 @@ def api_add_to_track(
     res = JournalService.search(journal_name, auto_track=True, user_id=effective_uid)
     if res.get("type") == "error":
         raise HTTPException(status_code=400, detail=res.get("message", "加入台账失败"))
+    if res.get("type") != "journal" or not res.get("track_row"):
+        detail_msg = res.get("message") or f"未匹配到可收录的期刊《{journal_name}》（可能为规则、候选词或预警/停录条目）"
+        raise HTTPException(status_code=404, detail=detail_msg)
 
     rows = load_track(user_id=effective_uid)
+    actual_name = res.get("name") or journal_name
     return {
         "status": "success",
-        "message": f"已成功将《{journal_name}》收录至选刊台账",
+        "message": f"已成功将《{actual_name}》收录至选刊台账",
         "remaining": len(rows),
     }
 
@@ -106,17 +111,25 @@ def api_export_track(
 ):
     """导出并下载当前用户带自适应筛选样式的 Excel 追踪台账。"""
     effective_uid = uid or user_id
-    xlsx_path = get_track_xlsx_path(user_id=effective_uid)
-    if not os.path.exists(xlsx_path):
-        rows = load_track(user_id=effective_uid)
-        save_track(rows, user_id=effective_uid)
+    safe_uid = sanitize_user_id(effective_uid)
+    csv_path = get_track_csv_path(user_id=safe_uid)
+    xlsx_path = get_track_xlsx_path(user_id=safe_uid)
+    with _file_lock(csv_path + ".lock"):
+        need_rebuild = not os.path.exists(xlsx_path)
+        if not need_rebuild and os.path.exists(csv_path):
+            need_rebuild = os.path.getmtime(csv_path) > os.path.getmtime(xlsx_path)
+        if need_rebuild:
+            rows = load_track(user_id=safe_uid)
+            save_track(rows, user_id=safe_uid)
 
-    if not os.path.exists(xlsx_path):
-        raise HTTPException(status_code=404, detail="追踪表文件尚未生成")
+        if not os.path.exists(xlsx_path):
+            raise HTTPException(status_code=404, detail="追踪表文件尚未生成")
+        with open(xlsx_path, "rb") as f:
+            xlsx_bytes = f.read()
 
     download_name = (
-        f"选刊决策台账_{effective_uid}.xlsx"
-        if effective_uid and effective_uid != "default"
+        f"选刊决策台账_{safe_uid}.xlsx"
+        if safe_uid != "default"
         else "选刊追踪表_广州中医药大学.xlsx"
     )
 
@@ -125,10 +138,9 @@ def api_export_track(
         "Content-Disposition": f"attachment; filename*=UTF-8''{encoded_filename}"
     }
 
-    return FileResponse(
-        xlsx_path,
+    return Response(
+        content=xlsx_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        filename=download_name,
         headers=headers,
     )
 
