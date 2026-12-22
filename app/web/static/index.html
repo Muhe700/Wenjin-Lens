@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="libs/element-plus.min.css">
   
   <!-- 引入模块化学术定制主题样式 (tokens.css + layout.css + components.css + theme) -->
-  <link rel="stylesheet" href="css/academic-theme.css?v=2.11">
+  <link rel="stylesheet" href="css/academic-theme.css?v=2.13">
 
   <!-- 引入 Chart.js 数据可视化库 (本地全量离线托管) -->
   <script src="libs/chart.umd.min.js"></script>
@@ -860,6 +860,7 @@
             </div>
           </div>
 
+          <p class="scroll-hint-mobile">← 左右滑动查看完整表格 →</p>
           <el-table :data="pagedFilterRecords" v-loading="filterLoading" stripe border style="width:100%;">
             <el-table-column type="index" label="序号" width="60" align="center">
               <template #default="scope">
@@ -925,7 +926,7 @@
             </div>
 
             <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-              <el-input v-model="trackSearch" placeholder="搜索已追踪的期刊..." prefix-icon="Search" style="width:220px;" clearable></el-input>
+              <el-input v-model="trackSearch" placeholder="搜索已追踪的期刊..." prefix-icon="Search" class="responsive-control" clearable></el-input>
               <el-link :href="exportUrl" download :underline="false">
                 <el-button type="success" :icon="Download">
                   导出为标准 Excel (.xlsx)
@@ -947,6 +948,7 @@
             </div>
           </div>
 
+          <p class="scroll-hint-mobile">← 左右滑动查看完整表格 →</p>
           <el-table :data="pagedTrackRecords" v-loading="trackLoading" stripe border style="width:100%;">
             <el-table-column prop="期刊名称" label="期刊名称" min-width="160">
               <template #default="scope">
@@ -973,7 +975,7 @@
             <el-table-column prop="出版方式与版面费" label="出版与版面费" min-width="160" show-overflow-tooltip></el-table-column>
             <el-table-column prop="审稿周期" label="审稿周期" min-width="140" show-overflow-tooltip></el-table-column>
             <el-table-column prop="核验日期与来源" label="核验日期" width="130" show-overflow-tooltip></el-table-column>
-            <el-table-column label="操作" width="85" align="center" fixed="right">
+            <el-table-column label="操作" width="85" align="center">
               <template #default="scope">
                 <el-popconfirm
                   :title="`确认从台账中移出《${scope.row['期刊名称']}》？`"
@@ -1022,7 +1024,7 @@
               <el-button type="primary" :icon="Position" @click="openCatalogModal('gzucms')">
                 打开跨目录全景预览与精准定位器 ↗
               </el-button>
-              <el-input v-model="catalogSearch" placeholder="在官方目录中即时搜索..." prefix-icon="Search" style="width:240px;" clearable></el-input>
+              <el-input v-model="catalogSearch" placeholder="在官方目录中即时搜索..." prefix-icon="Search" class="responsive-control" clearable></el-input>
             </div>
           </div>
         </el-card>
@@ -1073,7 +1075,7 @@
     <el-dialog
       v-model="userDialogVisible"
       title="切换 / 管理个人选刊决策台账账户"
-      width="460px"
+      width="min(460px, 94vw)"
       align-center
     >
       <div style="margin-bottom:16px; font-size:13.5px; color:var(--text-muted); line-height:1.6;">
@@ -1127,7 +1129,7 @@
           <table class="comparison-matrix">
           <thead>
             <tr>
-              <th style="width:160px;">维度 / 期刊</th>
+              <th class="matrix-label-head">维度 / 期刊</th>
               <th v-for="(item, idx) in comparisonList" :key="item.name" style="text-align:center;">
                 <div style="font-size:1.1rem; font-weight:600; color:var(--el-color-primary); margin-bottom:6px;">
                   《{{ item.name }}》
@@ -1247,7 +1249,8 @@
             v-model="locatorQuery"
             placeholder="输入期刊全称、ISSN、CN刊号或收录规则（例如：中草药、1001-5302、中国中药杂志、针刺研究）"
             clearable
-            style="flex:1; min-width:200px;"
+            style=""
+            class="locator-search-input"
             size="default"
             @keyup.enter="performLocate(null)"
           >
@@ -1331,6 +1334,7 @@
       </div>
 
       <!-- 多目录全景选项卡 (Tabs) -->
+      <p class="scroll-hint-mobile">← 左右滑动切换目录标签或查看完整表格列 →</p>
       <el-tabs v-model="activeIndexTab" type="border-card" class="catalog-tabs-container" @tab-change="handleTabChange">
         <!-- Tab 1: 广中医校办〔2022〕148号（附件1/308号目录） -->
         <el-tab-pane name="gzucms">
@@ -1432,7 +1436,7 @@
                 v-model="cscdSearch"
                 placeholder="在 CSCD 中检索刊名/ISSN/主办..."
                 size="small"
-                style="width:230px;"
+                class="responsive-control"
                 clearable
                 @input="cscdPage = 1"
                 :prefix-icon="Search"
@@ -1538,7 +1542,7 @@
                 v-model="pkuSubjectFilter"
                 placeholder="全部学科领域"
                 size="small"
-                style="width:180px;"
+                class="responsive-select"
                 @change="pkuPage = 1"
               >
                 <el-option :label="`全部学科领域 (${pkuTotalCount || '1,968'})`" value="ALL"></el-option>
@@ -1548,7 +1552,7 @@
                 v-model="pkuSearch"
                 placeholder="在北大核心中检索刊名/ISSN/主办..."
                 size="small"
-                style="width:230px;"
+                class="responsive-control"
                 clearable
                 @input="pkuPage = 1"
                 :prefix-icon="Search"
@@ -1763,7 +1767,7 @@
                   v-model="casCatFilter"
                   placeholder="全部学科大类"
                   size="small"
-                  style="width:140px;"
+                  class="responsive-select"
                   @change="casPage = 1; fetchCasJournals()"
                 >
                   <el-option label="全部学科大类" value="ALL"></el-option>
@@ -1785,7 +1789,7 @@
                   placeholder="搜索英文刊名、ISSN..."
                   size="small"
                   clearable
-                  style="width:210px;"
+                  class="responsive-control"
                   @input="casPage = 1; fetchCasJournals()"
                   :prefix-icon="Search"
                 ></el-input>
@@ -2008,7 +2012,6 @@
           <span class="methodology-pill">148号文过渡期核验机制</span>
         </div>
 
-        <p class="scroll-hint-mobile">← 左右滑动查看完整定级流程图 →</p>
         <div class="flow-svg-wrap">
           <svg class="flow-svg" viewBox="0 0 1060 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文津选刊助手期刊检索与定级流程图">
             <defs>
@@ -2119,6 +2122,76 @@
             <rect x="460" y="226" width="188" height="32" rx="6" fill="var(--bg-canvas-soft)" stroke="var(--border-hairline)" stroke-dasharray="4,3"/>
             <text x="554" y="246" text-anchor="middle" font-size="10" fill="var(--text-muted)">辅助参考：JCR 2025 · 新锐 2026（不定级）</text>
           </svg>
+        </div>
+
+        <!-- 手机与平板竖屏自适应纵向步骤流（<= 820px 自动显示，免横向滚动） -->
+        <div class="flow-vertical-steps" aria-label="期刊检索与定级仲裁流程（移动端视图）">
+          <div class="flow-v-step">
+            <div class="flow-v-step-head">01 · 检索入口</div>
+            <div class="flow-v-step-body">
+              <div class="flow-v-step-title">用户输入查询词</div>
+              <div class="flow-v-step-desc">刊名 / 别名 / ISSN / CN 或收录索引规则词</div>
+            </div>
+          </div>
+
+          <div class="flow-v-arrow" aria-hidden="true">↓</div>
+
+          <div class="flow-v-step">
+            <div class="flow-v-step-head flow-v-step-head-neutral">02 · 多库并发汇聚（不提前短路）</div>
+            <div class="flow-v-step-body">
+              <div class="flow-v-sources">
+                <div class="flow-v-chip flow-v-chip-primary">广中医附件1目录（136刊 · 27规则）</div>
+                <div class="flow-v-chip flow-v-chip-slate">CSCD / CSSCI / 北大核心（4,094刊）</div>
+                <div class="flow-v-chip flow-v-chip-emerald">EI Compendex 有效库（5,868刊）</div>
+                <div class="flow-v-chip flow-v-chip-amber">中科院 2025 最后版（21,772刊）</div>
+                <div class="flow-v-chip">本地 KB 动态核验库（{{ stats.kb_records || 150 }}条）</div>
+                <div class="flow-v-chip flow-v-chip-coral">预警名单（2020-2025）· EI 停录库</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-v-arrow" aria-hidden="true">↓</div>
+
+          <div class="flow-v-step flow-v-step-primary">
+            <div class="flow-v-step-head flow-v-step-head-solid">03 · 唯一规则引擎定级</div>
+            <div class="flow-v-step-body">
+              <div class="flow-v-step-title">compute_level()</div>
+              <ul class="flow-v-list">
+                <li>大类 / 小类均予认定（取最高）</li>
+                <li>多索引命中从高仲裁（备注1）</li>
+                <li>停录 / ESCI / 科技核心不强定级</li>
+              </ul>
+              <div class="flow-v-aux-note">辅助参考：JCR 2025 · 新锐 2026（不定级）</div>
+            </div>
+          </div>
+
+          <div class="flow-v-arrow" aria-hidden="true">↓</div>
+
+          <div class="flow-v-states">
+            <div class="flow-v-state flow-v-state-emerald">
+              <div class="flow-v-state-title">已确认 · verified</div>
+              <div class="flow-v-state-desc">官方离线库精确命中无冲突</div>
+            </div>
+            <div class="flow-v-state flow-v-state-amber">
+              <div class="flow-v-state-title">暂定 · tentative</div>
+              <div class="flow-v-state-desc">依赖 2025 分区（过渡期提示）</div>
+            </div>
+            <div class="flow-v-state flow-v-state-coral">
+              <div class="flow-v-state-title">存疑 · doubtful</div>
+              <div class="flow-v-state-desc">多源冲突 / 模糊 / 停录 / 仅参考</div>
+            </div>
+          </div>
+
+          <div class="flow-v-arrow" aria-hidden="true">↓</div>
+
+          <div class="flow-v-step">
+            <div class="flow-v-step-head">04 · 决策输出</div>
+            <div class="flow-v-step-body">
+              <div class="flow-v-step-title">9 维选刊卡片</div>
+              <div class="flow-v-step-desc">A1~B 级别与依据 · 预警 / 停录 / 限篇提示 · 沉淀至个人 Excel 台账</div>
+              <div class="flow-v-note-footer">附 JCR / 新锐辅助参考</div>
+            </div>
+          </div>
         </div>
       </div>
 
