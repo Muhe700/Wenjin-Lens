@@ -47,6 +47,14 @@
         disclaimerDialogVisible.value = false;
       };
 
+      // 定级流程与数据来源说明弹框状态（方案一：收进二级弹窗）
+      const methodologyDialogVisible = ref(false);
+      const methodologyTab = ref('flow');
+      const openMethodology = (tab = 'flow') => {
+        methodologyTab.value = tab || 'flow';
+        methodologyDialogVisible.value = true;
+      };
+
       // 通用防抖工具函数
       const debounce = (fn, delay = 250) => {
         let timer = null;
@@ -183,6 +191,9 @@
         disclaimerDialogVisible,
         disclaimerDontShowAgain,
         confirmDisclaimer,
+        methodologyDialogVisible,
+        methodologyTab,
+        openMethodology,
         toggleTheme,
         addToComparison,
         removeFromComparison,

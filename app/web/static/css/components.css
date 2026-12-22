@@ -1470,6 +1470,35 @@ html.dark .submission-warning-alert,
 /* ==========================================================================
    期刊检索与定级流程图 & 数据来源声明区 (Warm Canvas Editorial)
    ========================================================================== */
+.methodology-dialog .el-dialog__body {
+  padding: 16px 20px 20px !important;
+  background: var(--bg-canvas);
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.methodology-dialog .methodology-card {
+  box-shadow: none;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.footer-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--brand-primary);
+  font-size: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer-link-btn:hover {
+  opacity: 0.85;
+}
+
 .methodology-section {
   width: 100%;
   max-width: var(--max-content-width);

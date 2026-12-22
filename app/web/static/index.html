@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="libs/element-plus.min.css">
   
   <!-- 引入模块化学术定制主题样式 (tokens.css + layout.css + components.css + theme) -->
-  <link rel="stylesheet" href="css/academic-theme.css?v=2.13">
+  <link rel="stylesheet" href="css/academic-theme.css?v=2.14">
 
   <!-- 引入 Chart.js 数据可视化库 (本地全量离线托管) -->
   <script src="libs/chart.umd.min.js"></script>
@@ -42,11 +42,11 @@
           <div class="brand-title-wrap">
             <div class="brand-title-row">
               <span class="brand-title">文津·选刊助手</span>
-              <span class="brand-badge">校办〔2022〕148号标准</span>
+              <span class="brand-badge">148号标准</span>
             </div>
             <div class="brand-sub">
               <span class="status-dot"></span>
-              <span>广州中医药大学重要期刊认定与智能选刊决策系统</span>
+              <span>广中医期刊认定与选刊查询</span>
             </div>
           </div>
         </div>
@@ -70,10 +70,11 @@
 
           <div class="header-tools">
             <el-badge :value="comparisonList.length" :hidden="comparisonList.length === 0">
-              <el-button circle class="tool-circle-btn" :icon="ScaleToOriginal" @click="comparisonDialogVisible = true" title="查看期刊多维对比矩阵"></el-button>
+              <el-button circle class="tool-circle-btn" :icon="ScaleToOriginal" @click="comparisonDialogVisible = true" title="期刊对比"></el-button>
             </el-badge>
-            <el-button circle class="tool-circle-btn" :icon="isDark ? Sunny : Moon" @click="toggleTheme" title="切换明暗色调"></el-button>
-            <el-button circle class="tool-circle-btn" :icon="Link" @click="openDocs" title="查看开放 RESTful API 接口文档"></el-button>
+            <el-button circle class="tool-circle-btn" :icon="InfoFilled" @click="openMethodology('flow')" title="定级流程与数据来源"></el-button>
+            <el-button circle class="tool-circle-btn" :icon="isDark ? Sunny : Moon" @click="toggleTheme" title="切换明暗主题"></el-button>
+            <el-button circle class="tool-circle-btn" :icon="Link" @click="openDocs" title="API 文档"></el-button>
           </div>
         </div>
       </div>
@@ -83,10 +84,10 @@
     <el-main class="app-main">
       <!-- 仪表盘统计卡片条 (Stats Deck) -->
       <div class="stats-deck" :class="{ 'mobile-hidden': activeTab !== 'search' }">
-        <!-- 统计 1: 广中医重要期刊基准 -->
-        <div class="stat-card-custom is-clickable" @click="openCatalogModal('gzucms')" title="点击预览广中医附件1/308号官方目录">
+        <!-- 统计 1: 广中医基准目录 -->
+        <div class="stat-card-custom is-clickable" @click="openCatalogModal('gzucms')" title="查看广中医基准目录">
           <div class="stat-header">
-            <span class="stat-title">广中医重要期刊基准</span>
+            <span class="stat-title">广中医基准目录</span>
             <div class="stat-icon-wrap stat-icon-teal">
               <el-icon><School></School></el-icon>
             </div>
@@ -95,13 +96,13 @@
             <span class="stat-value">{{ stats.catalog_journals || 136 }}</span>
             <span class="stat-unit">种</span>
           </div>
-          <div class="stat-sub">校办〔2022〕148号（参照附件1/308号目录）· 预览 ↗</div>
+          <div class="stat-sub">148号文附件1</div>
         </div>
 
-        <!-- 统计 2: 全国中文核心/CSCD扩充 -->
-        <div class="stat-card-custom is-clickable" @click="openCatalogModal('cscd')" title="点击预览CSCD与中文核心数据库">
+        <!-- 统计 2: 中文核心 / CSCD -->
+        <div class="stat-card-custom is-clickable" @click="openCatalogModal('cscd')" title="查看 CSCD 与中文核心库">
           <div class="stat-header">
-            <span class="stat-title">中文核心 / CSCD 扩充</span>
+            <span class="stat-title">中文核心 / CSCD</span>
             <div class="stat-icon-wrap stat-icon-emerald">
               <el-icon><Collection></Collection></el-icon>
             </div>
@@ -110,13 +111,13 @@
             <span class="stat-value">{{ stats.chinese_core_count || '—' }}</span>
             <span class="stat-unit">种</span>
           </div>
-          <div class="stat-sub">中医药高被引全量覆盖 · 点击预览目录 ↗</div>
+          <div class="stat-sub">国内核心期刊库</div>
         </div>
 
-        <!-- 统计 3: 中科院国际预警期刊 -->
-        <div class="stat-card-custom is-clickable" @click="openCatalogModal('cas_warning')" title="点击预览中科院国际预警名单">
+        <!-- 统计 3: 国际预警名单 -->
+        <div class="stat-card-custom is-clickable" @click="openCatalogModal('cas_warning')" title="查看中科院预警名单">
           <div class="stat-header">
-            <span class="stat-title">中科院国际预警名单</span>
+            <span class="stat-title">国际预警名单</span>
             <div class="stat-icon-wrap stat-icon-coral">
               <el-icon><WarningFilled></WarningFilled></el-icon>
             </div>
@@ -125,13 +126,13 @@
             <span class="stat-value" style="color:var(--brand-coral);">{{ stats.cas_warning_count || '—' }}</span>
             <span class="stat-unit" style="color:var(--brand-coral);">种</span>
           </div>
-          <div class="stat-sub" style="color:var(--brand-coral);">实时学术合规风险阻断 · 点击查看名单 ↗</div>
+          <div class="stat-sub" style="color:var(--brand-coral);">学术风险预警</div>
         </div>
 
-        <!-- 统计 4: 选刊决策沉淀台账 -->
-        <div class="stat-card-custom is-clickable" @click="activeTab = 'track'" title="点击切换至选刊决策台账">
+        <!-- 统计 4: 决策台账 -->
+        <div class="stat-card-custom is-clickable" @click="activeTab = 'track'" title="打开决策台账">
           <div class="stat-header">
-            <span class="stat-title">选刊决策沉淀台账</span>
+            <span class="stat-title">决策台账</span>
             <div class="stat-icon-wrap stat-icon-amber">
               <el-icon><Tickets></Tickets></el-icon>
             </div>
@@ -140,7 +141,7 @@
             <span class="stat-value">{{ stats.track_records || 0 }}</span>
             <span class="stat-unit">篇</span>
           </div>
-          <div class="stat-sub">支持导出标准 Excel 台账 · 点击切换视图 ↗</div>
+          <div class="stat-sub">支持导出 Excel</div>
         </div>
       </div>
 
@@ -153,7 +154,7 @@
               <el-input
                 v-model="searchQuery"
                 class="search-input-large"
-                placeholder="输入期刊名称、简称、ISSN、CN刊号或收录规则（支持模糊检索）"
+                placeholder="输入刊名、简称、ISSN 或 CN 刊号"
                 size="large"
                 clearable
                 @input="onSearchQueryInput"
@@ -176,8 +177,8 @@
                 aria-label="模糊检索候选期刊"
               >
                 <div class="fuzzy-suggest-header">
-                  <span v-if="suggestLoading">正在模糊匹配各大权威目录…</span>
-                  <span v-else>模糊匹配到 {{ fuzzySuggestions.length }} 本相关期刊（点击直达详情页）</span>
+                  <span v-if="suggestLoading">匹配中…</span>
+                  <span v-else>匹配到 {{ fuzzySuggestions.length }} 本期刊</span>
                   <span style="font-size:11px;">↑↓ 选择 · Enter 确认</span>
                 </div>
                 <div
@@ -216,7 +217,7 @@
                 :icon="Search"
                 @click="handleSearch"
               >
-                一键精准检索
+                检索
               </el-button>
 
               <el-button
@@ -225,29 +226,29 @@
                 :disabled="refreshing"
                 :icon="Connection"
                 @click="handleRefresh"
-                title="调用 Gemini 联网核验并同步 OpenAlex/DOAJ 权威事实数据"
+                title="联网核验 OpenAlex/DOAJ 指标"
               >
-                {{ refreshing ? `核验中 ${refreshProgress}%` : '联网深度查证' }}
+                {{ refreshing ? `核验中 ${refreshProgress}%` : '联网查证' }}
               </el-button>
             </div>
           </div>
 
-          <!-- 快捷推荐标签 (Notion/Claude 属性胶囊分组) -->
+          <!-- 快捷推荐标签 -->
           <div class="quick-tags-container">
             <div class="quick-tags-row">
-              <span class="quick-tags-label"><el-icon><Star></Star></el-icon> 权威中药名刊：</span>
-              <el-tag effect="plain" class="quick-chip" @click="quickSearch('中国中药杂志')">《中国中药杂志》(北大/CSCD)</el-tag>
-              <el-tag effect="plain" class="quick-chip" @click="quickSearch('中草药')">《中草药》(卓越领军)</el-tag>
-              <el-tag effect="plain" class="quick-chip" @click="quickSearch('中华中医药杂志')">《中华中医药杂志》</el-tag>
-              <el-tag effect="plain" class="quick-chip" @click="quickSearch('针灸临床杂志')">《针灸临床杂志》(从高认定)</el-tag>
+              <span class="quick-tags-label"><el-icon><Star></Star></el-icon> 常用期刊：</span>
+              <el-tag effect="plain" class="quick-chip" @click="quickSearch('中国中药杂志')">中国中药杂志</el-tag>
+              <el-tag effect="plain" class="quick-chip" @click="quickSearch('中草药')">中草药</el-tag>
+              <el-tag effect="plain" class="quick-chip" @click="quickSearch('中华中医药杂志')">中华中医药杂志</el-tag>
+              <el-tag effect="plain" class="quick-chip" @click="quickSearch('针灸临床杂志')">针灸临床杂志</el-tag>
             </div>
             <div class="quick-tags-row">
-              <span class="quick-tags-label"><el-icon><Reading></Reading></el-icon> 规则与国际期刊：</span>
-              <el-tag effect="plain" class="quick-chip quick-chip-warning" @click="quickSearch('北大核心')">北大核心 (从高升A3)</el-tag>
-              <el-tag effect="plain" class="quick-chip quick-chip-warning" @click="quickSearch('SCIE 1区')">SCIE 1区 (从高升A1)</el-tag>
+              <span class="quick-tags-label"><el-icon><Reading></Reading></el-icon> 规则 / 国际：</span>
+              <el-tag effect="plain" class="quick-chip quick-chip-warning" @click="quickSearch('北大核心')">北大核心</el-tag>
+              <el-tag effect="plain" class="quick-chip quick-chip-warning" @click="quickSearch('SCIE 1区')">SCIE 1区</el-tag>
               <el-tag effect="plain" class="quick-chip" @click="quickSearch('Scientific Reports')">Scientific Reports</el-tag>
               <el-tag effect="plain" class="quick-chip quick-chip-danger" @click="quickSearch('Diagnostics')">
-                <el-icon><Warning></Warning></el-icon> Diagnostics (中科院预警期刊案例)
+                <el-icon><Warning></Warning></el-icon> Diagnostics (预警)
               </el-tag>
             </div>
           </div>
@@ -423,7 +424,7 @@
                     @click="openCatalogModal(currentJournal.in_catalog ? 'gzucms' : 'rules', currentJournal.name)"
                     title="点击在官方目录或认定规则中精准定位"
                   >
-                    {{ currentJournal.in_catalog ? '广中医校办目录收录 (点击定位 ↗)' : '目录外·权威索引规则认定 (查看规则 ↗)' }}
+                    {{ currentJournal.in_catalog ? '校办目录收录' : '规则认定' }}
                   </el-tag>
                 </div>
 
@@ -445,19 +446,19 @@
                     :icon="isJournalInTrack(currentJournal.name) ? Delete : Plus"
                     @click="handleToggleTrack(currentJournal.name)"
                   >
-                    {{ isJournalInTrack(currentJournal.name) ? '从台账中移出' : '收录至台账' }}
+                    {{ isJournalInTrack(currentJournal.name) ? '移出台账' : '加入台账' }}
                   </el-button>
                   <el-button type="primary" plain :icon="DocumentCopy" @click="copyBrief">
-                    复制选刊决策简报
+                    复制简报
                   </el-button>
                   <el-button type="warning" plain :icon="Position" @click="openCatalogModal(currentJournal.in_catalog ? 'gzucms' : 'cscd', currentJournal.name)">
-                    跨目录精确定位
+                    目录定位
                   </el-button>
                   <el-button :icon="ScaleToOriginal" @click="addToComparison(currentJournal)">
-                    加入横向对比
+                    加入对比
                   </el-button>
                   <el-button :loading="refreshing" :disabled="refreshing" :icon="Refresh" @click="handleRefresh">
-                    {{ refreshing ? `查证中 ${refreshProgress}%` : '深度联网查证' }}
+                    {{ refreshing ? `查证中 ${refreshProgress}%` : '联网查证' }}
                   </el-button>
                 </div>
               </div>
@@ -470,12 +471,12 @@
                   effect="light"
                   class="level-badge-large index-clickable-tag"
                   @click="openCatalogModal('gzucms', currentJournal.name, getLevelCode(currentJournal))"
-                  title="点击在广中医148号（附件1/308号目录）中定位该级别条目"
+                  title="点击在广中医148号目录中定位"
                 >
                   <el-icon><Medal></Medal></el-icon> {{ getLevelLabel(currentJournal) }}
                 </el-tag>
                 <div style="font-size:12px; color:var(--text-muted); margin-top:6px; cursor:pointer;" @click="openCatalogModal('rules', currentJournal.name)">
-                  广中医校办〔2022〕148号（参照附件1/308号目录）(查看对照表 ↗)
+                  148号文标准 (查看规则 ↗)
                 </div>
               </div>
             </div>
@@ -654,20 +655,18 @@
             </div>
           </el-alert>
 
-          <!-- 选刊核心 9 项决策维度全景指标 (Bento Grid) -->
+          <!-- 9 维核心指标 -->
           <div class="bento-section-header">
             <div class="bento-section-title">
-              <el-icon><Grid></Grid></el-icon> <span>选刊核心 9 项决策维度全景指标</span>
+              <el-icon><Grid></Grid></el-icon> <span>9 维核心指标</span>
             </div>
-            <el-tag size="small" effect="plain" round>广中医标准 9 维决策矩阵</el-tag>
           </div>
 
           <div class="bento-grid">
-            <!-- 1. 权威收录索引 -->
+            <!-- 1. 收录索引 -->
             <div class="bento-card">
-              <div class="bento-tag" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
-                <span><el-icon><Collection></Collection></el-icon> 1. 权威收录索引数据库</span>
-                <span style="font-size:11.5px; color:var(--text-muted); font-weight:normal;">点击标签全览定位 ↗</span>
+              <div class="bento-tag">
+                <span><el-icon><Collection></Collection></el-icon> 1. 收录索引</span>
               </div>
               <div class="bento-value-wrap">
                 <div v-if="getKnownIndexes(currentJournal).length" style="display:flex; flex-wrap:wrap; gap:6px;">
@@ -678,13 +677,13 @@
                     effect="plain"
                     class="index-clickable-tag"
                     @click="openCatalogModal(getIndexTabForTag(tag), currentJournal.name)"
-                    :title="'点击在对应目录中定位《' + currentJournal.name + '》的具体位置'"
+                    :title="'点击在对应目录中定位《' + currentJournal.name + '》'"
                   >
                     {{ tag }} <el-icon style="margin-left:2px; font-size:10px;"><TopRight></TopRight></el-icon>
                   </el-tag>
                 </div>
                 <div v-else style="color:var(--text-muted); font-size:13px;">
-                  {{ getIndexesVerified(currentJournal) ? '知识库核验：未命中主流核心索引' : '知识库暂无核验数据，待联网查证' }}
+                  {{ getIndexesVerified(currentJournal) ? '未命中主流核心索引' : '待联网核验' }}
                 </div>
               </div>
               <div v-if="getIndexesNote(currentJournal)" class="bento-sub-note">
@@ -694,7 +693,7 @@
 
             <!-- 2. 广中医级别 -->
             <div class="bento-card">
-              <div class="bento-tag"><el-icon><Medal></Medal></el-icon> 2. 广中医官方认定级别</div>
+              <div class="bento-tag"><el-icon><Medal></Medal></el-icon> 2. 广中医级别</div>
               <div class="bento-value-wrap">
                 <el-tag
                   size="large"
@@ -702,22 +701,22 @@
                   effect="light"
                   class="level-badge-large index-clickable-tag"
                   @click="openCatalogModal('gzucms', currentJournal.name, getLevelCode(currentJournal))"
-                  title="点击在广中医148号（附件1/308号目录）中查看条目位置"
+                  title="点击在官方目录中定位"
                 >
                   {{ getLevelLabel(currentJournal) }}
                 </el-tag>
               </div>
               <div style="margin-top:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                <span class="bento-sub-note">依据校办〔2022〕148号（附件1/308号目录）</span>
+                <span class="bento-sub-note" style="border-top:none; padding-top:0; margin-top:0;">148号文标准</span>
                 <el-button size="small" text type="primary" :icon="Position" @click="openCatalogModal('gzucms', currentJournal.name)">
-                  在官方目录中定位 ↗
+                  目录定位 ↗
                 </el-button>
               </div>
             </div>
 
-            <!-- 3. 评分 (IF/分区) -->
+            <!-- 3. 影响因子 / 分区 -->
             <div class="bento-card">
-              <div class="bento-tag"><el-icon><DataLine></DataLine></el-icon> 3. 影响因子与中科院分区</div>
+              <div class="bento-tag"><el-icon><DataLine></DataLine></el-icon> 3. 影响因子 / 分区</div>
               <div class="bento-value-wrap">
                 <div class="bento-highlight-value" style="word-break:break-word;">{{ getScoreDisplay(currentJournal) }}</div>
               </div>
@@ -726,77 +725,72 @@
               </div>
             </div>
 
-            <!-- 4. 主编信息 -->
+            <!-- 4. 主编 -->
             <div class="bento-card">
-              <div class="bento-tag"><el-icon><User></User></el-icon> 4. 现任主编与编委会机构</div>
+              <div class="bento-tag"><el-icon><User></User></el-icon> 4. 主编</div>
               <div class="bento-value-wrap">
                 <div style="font-weight:600; font-size:15px; color:var(--text-ink); word-break:break-word;">
                   {{ getEditorName(currentJournal) }}
                 </div>
                 <div v-if="getEditorAffiliation(currentJournal)" style="font-size:12.5px; color:var(--text-muted); margin-top:4px; word-break:break-word;">
-                  机构：{{ getEditorAffiliation(currentJournal) }}
+                  {{ getEditorAffiliation(currentJournal) }}
                 </div>
               </div>
-              <div class="bento-sub-note">学术领军人与主办学术团体</div>
             </div>
 
             <!-- 5. 收稿方向 -->
             <div class="bento-card">
-              <div class="bento-tag"><el-icon><Document></Document></el-icon> 5. 收稿范围与常设栏目</div>
+              <div class="bento-tag"><el-icon><Document></Document></el-icon> 5. 收稿方向</div>
               <div class="bento-value-wrap">
                 <div class="bento-text-body">
                   {{ getScope(currentJournal) }}
                 </div>
               </div>
-              <div class="bento-sub-note">契合度判断与重点资助课题偏向</div>
             </div>
 
             <!-- 6. 审稿周期 -->
             <div class="bento-card">
-              <div class="bento-tag"><el-icon><Timer></Timer></el-icon> 6. 审稿周期与发表时效</div>
+              <div class="bento-tag"><el-icon><Timer></Timer></el-icon> 6. 审稿周期</div>
               <div class="bento-value-wrap">
                 <div style="font-weight:600; font-size:14px; color:var(--text-body); word-break:break-word; line-height:1.5;">
                   {{ getReviewCycle(currentJournal) }}
                 </div>
               </div>
-              <div class="bento-sub-note">官方初审与同行评议预期时效</div>
             </div>
 
-            <!-- 7. 出版方式 -->
+            <!-- 7. 出版模式 -->
             <div class="bento-card">
-              <div class="bento-tag"><el-icon><Reading></Reading></el-icon> 7. 出版模式与刊期</div>
+              <div class="bento-tag"><el-icon><Reading></Reading></el-icon> 7. 出版模式</div>
               <div class="bento-value-wrap">
                 <div class="bento-pub-mode-badge">
                   {{ getPublicationMode(currentJournal) }}
                 </div>
               </div>
-              <div class="bento-sub-note">传统订阅制 / OA 开放获取</div>
             </div>
 
             <!-- 8. 版面费 (APC) -->
             <div class="bento-card">
-              <div class="bento-tag"><el-icon><Coin></Coin></el-icon> 8. 文章处理费 (APC) 标准</div>
+              <div class="bento-tag"><el-icon><Coin></Coin></el-icon> 8. 版面费 (APC)</div>
               <div class="bento-value-wrap">
                 <div style="font-weight:600; font-size:14px; color:var(--text-body); word-break:break-word; line-height:1.5;">
                   {{ getApcFee(currentJournal) }}
                 </div>
               </div>
-              <div class="bento-sub-note">学术成果报销与经费合规预算</div>
             </div>
 
             <!-- 9. 官方投稿系统 (跨全列) -->
             <div class="bento-card bento-card-full">
-              <div class="bento-tag"><el-icon><Promotion></Promotion></el-icon> 9. 官方在线采编投稿系统与防伪避坑护航</div>
+              <div class="bento-tag"><el-icon><Promotion></Promotion></el-icon> 9. 官方投稿系统</div>
               <div class="bento-value-wrap">
                 <div v-if="isHttpUrl(getSubmissionUrl(currentJournal))">
                   <div class="submission-actions-row">
                     <a :href="extractHttpUrl(getSubmissionUrl(currentJournal))" target="_blank" class="submission-link-btn" rel="noopener noreferrer">
                       <el-button type="primary" class="search-btn-primary submission-btn" :icon="TopRight">
-                        直达官方采编投稿系统
+                        直达投稿系统
                       </el-button>
                     </a>
                     <el-button class="search-btn-secondary submission-btn" :icon="DocumentCopy" @click="copyText(extractHttpUrl(getSubmissionUrl(currentJournal)))">
-                      复制投稿网址
+                      复制网址
                     </el-button>
                     <div class="submission-url-code">
                       {{ getSubmissionUrl(currentJournal) }}
@@ -804,11 +798,11 @@
                   </div>
                   <div class="submission-warning-alert">
                     <el-icon><Warning></Warning></el-icon>
-                    <span>官方正规网址防伪提醒：请认准官方正规域名，警惕山寨竞价中介与虚假钓鱼代发平台！</span>
+                    <span>请认准官方域名，谨防第三方代投。</span>
                   </div>
                 </div>
                 <div v-else style="color:var(--text-muted); font-size:13.5px; line-height:1.6;">
-                  {{ getSubmissionUrl(currentJournal) || '暂无官方投稿系统说明，建议在期刊主办单位官网查阅' }}
+                  {{ getSubmissionUrl(currentJournal) || '暂无官方投稿系统链接' }}
                 </div>
               </div>
             </div>
@@ -822,28 +816,28 @@
           <el-form :inline="true" style="margin-bottom:-18px; display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
             <el-form-item label="期刊数据池">
               <el-radio-group v-model="filterScopeSource" size="default" @change="loadFilterRecords">
-                <el-radio-button label="official">广中医官方目录 (136本+核心库)</el-radio-button>
-                <el-radio-button label="track">我的选刊决策台账</el-radio-button>
-                <el-radio-button label="all">全量聚合</el-radio-button>
+                <el-radio-button label="official">官方目录</el-radio-button>
+                <el-radio-button label="track">决策台账</el-radio-button>
+                <el-radio-button label="all">全部</el-radio-button>
               </el-radio-group>
             </el-form-item>
 
             <el-form-item label="广中医级别">
               <el-select v-model="filterLevel" placeholder="全部级别" clearable style="width:160px;" @change="loadFilterRecords">
-                <el-option label="全部级别 (A1~B)" value=""></el-option>
-                <el-option label="A类1级 (顶尖权威)" value="A1"></el-option>
-                <el-option label="A类2级 (重点期刊)" value="A2"></el-option>
-                <el-option label="A类3级 (核心期刊)" value="A3"></el-option>
-                <el-option label="A类4级 (重要期刊)" value="A4"></el-option>
-                <el-option label="B类 (校内限定认定)" value="B"></el-option>
+                <el-option label="全部级别" value=""></el-option>
+                <el-option label="A1" value="A1"></el-option>
+                <el-option label="A2" value="A2"></el-option>
+                <el-option label="A3" value="A3"></el-option>
+                <el-option label="A4" value="A4"></el-option>
+                <el-option label="B类" value="B"></el-option>
               </el-select>
             </el-form-item>
 
             <el-form-item label="出版模式">
               <el-select v-model="filterOA" placeholder="全部模式" clearable style="width:160px;" @change="loadFilterRecords">
                 <el-option label="全部模式" value=""></el-option>
-                <el-option label="传统订阅制 (非OA)" value="否"></el-option>
-                <el-option label="开放获取 (OA 期刊)" value="是"></el-option>
+                <el-option label="非 OA (订阅)" value="否"></el-option>
+                <el-option label="OA 开放获取" value="是"></el-option>
               </el-select>
             </el-form-item>
 
@@ -856,7 +850,7 @@
         <el-card shadow="hover" style="border:1px solid var(--el-border-color); border-radius:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
             <div style="font-weight:600;">
-              <el-icon><Operation></Operation></el-icon> 筛选结果清单 (已匹配 {{ filterRecords.length }} 本期刊)
+              <el-icon><Operation></Operation></el-icon> 筛选结果 ({{ filterRecords.length }})
             </div>
           </div>
 
@@ -912,24 +906,24 @@
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
               <el-icon><Document></Document></el-icon>
-              <strong style="font-size:1.05rem;">选刊决策沉淀台账</strong>
-              <el-tag size="small" round>已归档 {{ trackRecords.length }} 篇</el-tag>
+              <strong style="font-size:1.05rem;">决策台账</strong>
+              <el-tag size="small" round>{{ trackRecords.length }} 篇</el-tag>
               
               <!-- 用户专属台账身份指示与切换 -->
-              <el-tooltip content="点击可切换或新建个人独立台账账户，不同用户台账互不干扰" placement="top">
+              <el-tooltip content="切换个人台账账户" placement="top">
                 <el-tag size="small" type="info" effect="plain" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px; font-weight:500;" @click="openUserDialog">
                   <el-icon><User></User></el-icon>
-                  <span>台账归属: <strong>{{ currentUserId }}</strong></span>
+                  <span><strong>{{ currentUserId }}</strong></span>
                   <el-icon><Edit></Edit></el-icon>
                 </el-tag>
               </el-tooltip>
             </div>
 
             <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-              <el-input v-model="trackSearch" placeholder="搜索已追踪的期刊..." prefix-icon="Search" class="responsive-control" clearable></el-input>
+              <el-input v-model="trackSearch" placeholder="搜索台账期刊..." prefix-icon="Search" class="responsive-control" clearable></el-input>
               <el-link :href="exportUrl" download :underline="false">
                 <el-button type="success" :icon="Download">
-                  导出为标准 Excel (.xlsx)
+                  导出 Excel
                 </el-button>
               </el-link>
               <el-popconfirm
@@ -1022,9 +1016,9 @@
 
             <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
               <el-button type="primary" :icon="Position" @click="openCatalogModal('gzucms')">
-                打开跨目录全景预览与精准定位器 ↗
+                跨目录定位 ↗
               </el-button>
-              <el-input v-model="catalogSearch" placeholder="在官方目录中即时搜索..." prefix-icon="Search" class="responsive-control" clearable></el-input>
+              <el-input v-model="catalogSearch" placeholder="搜索官方目录..." prefix-icon="Search" class="responsive-control" clearable></el-input>
             </div>
           </div>
         </el-card>
@@ -1336,10 +1330,10 @@
       <!-- 多目录全景选项卡 (Tabs) -->
       <p class="scroll-hint-mobile">← 左右滑动切换目录标签或查看完整表格列 →</p>
       <el-tabs v-model="activeIndexTab" type="border-card" class="catalog-tabs-container" @tab-change="handleTabChange">
-        <!-- Tab 1: 广中医校办〔2022〕148号（附件1/308号目录） -->
+        <!-- Tab 1: 广中医目录 -->
         <el-tab-pane name="gzucms">
           <template #label>
-            <span><el-icon><School></School></el-icon> 广中医官方目录 (含规则 {{ gzucmsLevelCounts.ALL }} 项)</span>
+            <span><el-icon><School></School></el-icon> 广中医目录 ({{ gzucmsLevelCounts.ALL }})</span>
           </template>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
             <el-radio-group v-model="catalogModalFilter" size="small">
@@ -1417,20 +1411,20 @@
           </div>
         </el-tab-pane>
 
-        <!-- Tab 2: CSCD 中国科学引文数据库 (2025-2026版) -->
+        <!-- Tab 2: CSCD -->
         <el-tab-pane name="cscd">
           <template #label>
-            <span><el-icon><Collection></Collection></el-icon> CSCD 引文数据库 ({{ cscdTotalCount || '1,501' }}种)</span>
+            <span><el-icon><Collection></Collection></el-icon> CSCD ({{ cscdTotalCount || '1,501' }})</span>
           </template>
           <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px; line-height:1.6;">
-            中国科学院文献情报中心发布《中国科学引文数据库》(CSCD 2025-2026)。依据广中医校办〔2022〕148号（附件1/308号目录）：<strong>CSCD核心库折算认定为A2级</strong>，<strong>CSCD扩展库折算认定为A4级</strong>。
+            CSCD 2025-2026：核心库按 A2 认定，扩展库按 A4 认定。
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
               <el-radio-group v-model="cscdTypeFilter" size="small" @change="cscdPage = 1">
-                <el-radio-button label="ALL">全部收录 ({{ cscdTotalCount || '1,501' }})</el-radio-button>
-                <el-radio-button label="core">CSCD核心库 ({{ cscdCoreCount || '1,117' }}本·从高升A2)</el-radio-button>
-                <el-radio-button label="ext">CSCD扩展库 ({{ cscdExtCount || '384' }}本·认定A4)</el-radio-button>
+                <el-radio-button label="ALL">全部 ({{ cscdTotalCount || '1,501' }})</el-radio-button>
+                <el-radio-button label="core">核心库 ({{ cscdCoreCount || '1,117' }})</el-radio-button>
+                <el-radio-button label="ext">扩展库 ({{ cscdExtCount || '384' }})</el-radio-button>
               </el-radio-group>
               <el-input
                 v-model="cscdSearch"
@@ -1528,13 +1522,13 @@
           </div>
         </el-tab-pane>
 
-        <!-- Tab 3: 北大中文核心期刊要目总览 (2023版) -->
+        <!-- Tab 3: 北大核心 -->
         <el-tab-pane name="pkucore">
           <template #label>
-            <span><el-icon><Notebook></Notebook></el-icon> 北大中文核心要目总览 ({{ pkuTotalCount || '1,968' }}种)</span>
+            <span><el-icon><Notebook></Notebook></el-icon> 北大核心 ({{ pkuTotalCount || '1,968' }})</span>
           </template>
           <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px; line-height:1.6;">
-            北京大学图书馆编制《中文核心期刊要目总览》(第10版/2023版)。依据广中医校办〔2022〕148号（附件1/308号目录）：<strong>北大核心期刊折算认定为广中医A3级</strong>。
+            《中文核心期刊要目总览》（2023 版）：按 A3 认定。
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -1645,10 +1639,10 @@
           </div>
         </el-tab-pane>
 
-        <!-- Tab 4: 中科院国际期刊预警名单 (2020-2025合并去重) -->
+        <!-- Tab 4: 预警名单 -->
         <el-tab-pane name="cas_warning">
           <template #label>
-            <span><el-icon><WarningFilled></WarningFilled></el-icon> 中科院国际预警名单 ({{ allIndexes.cas_warning.journals.length || stats.cas_warning_count || '135' }}种)</span>
+            <span><el-icon><WarningFilled></WarningFilled></el-icon> 预警名单 ({{ allIndexes.cas_warning.journals.length || stats.cas_warning_count || '135' }})</span>
           </template>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <div style="font-size:13px; color:var(--brand-coral);">
@@ -1720,45 +1714,44 @@
           </el-table>
         </el-tab-pane>
 
-        <!-- Tab 5: SCIE / SSCI 国际期刊与中科院 1~4 区 (历史开源镜像 21,772 种) -->
+        <!-- Tab 5: SCIE / SSCI / 中科院分区 -->
         <el-tab-pane name="cas_zone">
           <template #label>
-            <span><el-icon><Compass></Compass></el-icon> SCIE / SSCI 国际期刊与中科院1~4区 (21,772种)</span>
+            <span><el-icon><Compass></Compass></el-icon> SCIE / SSCI / 中科院分区</span>
           </template>
 
-          <!-- 历史版本关停重要合规说明横幅 -->
+          <!-- 过渡期说明 -->
           <div style="font-size:12.5px; color:#d97706; background:rgba(217,119,6,0.08); padding:10px 14px; border-radius:8px; margin-bottom:14px; line-height:1.6; border-left:4px solid #d97706; display:flex; align-items:flex-start; gap:8px;">
             <el-icon style="margin-top:3px; font-size:16px;"><Warning></Warning></el-icon>
             <div>
-              <strong>重要版本与合规说明：</strong>
-              本库全量收录 <strong>Web of Science 核心合集（SCIE 9,426本、SSCI 3,525本、AHCI 1,742本、ESCI 8,217本）</strong>及中国科学院文献情报中心中科院1~4区分区表升级版历史开源镜像。<strong>⚠️ 其中科院分区在线服务已于2026年9月30日调整关停</strong>。本库数据供学术选刊检索与折算参考，成果认定请以论文发表当年官方最新版本为准。
+              中科院分区表在线服务已停更，当前以 2025 年最后版作参考，实际认定以学校通知为准。
             </div>
           </div>
 
           <!-- 分区与国际索引综合控制台 -->
           <div style="background:var(--bg-canvas-subtle); padding:12px 14px; border-radius:8px; margin-bottom:14px; border:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:10px;">
-            <!-- 第一行：国际索引合集筛选 (SCIE / SSCI / AHCI / ESCI) -->
+            <!-- 第一行：国际索引合集筛选 -->
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-              <span style="font-size:13px; font-weight:600; color:var(--text-ink); white-space:nowrap;">国际引文库：</span>
+              <span style="font-size:13px; font-weight:600; color:var(--text-ink); white-space:nowrap;">引文库：</span>
               <el-radio-group v-model="casWosFilter" size="small" @change="casPage = 1; fetchCasJournals()">
-                <el-radio-button label="">全部国际合集 (21,772)</el-radio-button>
-                <el-radio-button label="SCIE">SCIE 自然科学/医学 (9,426本)</el-radio-button>
-                <el-radio-button label="SSCI">SSCI 社会科学 (3,525本)</el-radio-button>
-                <el-radio-button label="AHCI">AHCI 人文艺术 (1,742本)</el-radio-button>
-                <el-radio-button label="ESCI">ESCI 新兴源 (8,217本)</el-radio-button>
+                <el-radio-button label="">全部 (21,772)</el-radio-button>
+                <el-radio-button label="SCIE">SCIE (9,426)</el-radio-button>
+                <el-radio-button label="SSCI">SSCI (3,525)</el-radio-button>
+                <el-radio-button label="AHCI">AHCI (1,742)</el-radio-button>
+                <el-radio-button label="ESCI">ESCI (8,217)</el-radio-button>
               </el-radio-group>
             </div>
 
             <!-- 第二行：中科院大类分区与学科搜索 -->
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
               <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                <span style="font-size:13px; font-weight:600; color:var(--text-ink); white-space:nowrap;">中科院分区：</span>
+                <span style="font-size:13px; font-weight:600; color:var(--text-ink); white-space:nowrap;">分区：</span>
                 <el-radio-group v-model="casZoneFilter" size="small" @change="casPage = 1; fetchCasJournals()">
-                  <el-radio-button label="">全部分区</el-radio-button>
-                  <el-radio-button label="1">1区 (1,451本·SCIE/SSCI→A1)</el-radio-button>
-                  <el-radio-button label="2">2区 (2,844本·SCIE/SSCI→A2)</el-radio-button>
-                  <el-radio-button label="3">3区 (4,583本·SCIE/SSCI→A3)</el-radio-button>
-                  <el-radio-button label="4">4区 (12,894本·SCIE/SSCI→A4，ESCI未定级)</el-radio-button>
+                  <el-radio-button label="">全部</el-radio-button>
+                  <el-radio-button label="1">1区 (1,451)</el-radio-button>
+                  <el-radio-button label="2">2区 (2,844)</el-radio-button>
+                  <el-radio-button label="3">3区 (4,583)</el-radio-button>
+                  <el-radio-button label="4">4区 (12,894)</el-radio-button>
                 </el-radio-group>
               </div>
 
@@ -1901,17 +1894,17 @@
           </div>
         </el-tab-pane>
 
-        <!-- Tab 6: 广中医重要期刊认定与升级折算规则对照表 -->
+        <!-- Tab 6: 认定规则 -->
         <el-tab-pane name="rules">
           <template #label>
-            <span><el-icon><Operation></Operation></el-icon> 广中医认定与升级折算规则</span>
+            <span><el-icon><Operation></Operation></el-icon> 认定规则</span>
           </template>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
             <div style="font-size:13px; color:var(--text-muted);">
-              依据广中医校办〔2022〕148号（分类标准参照附件1/308号目录）：SCIE/SSCI分区、CSCD核心/扩展版、CSSCI及报刊理论文章等通用定级规则。
+              广中医校办〔2022〕148号通用定级条款
             </div>
             <div style="font-size:12.5px; color:var(--text-muted);">
-              共 {{ filteredRulesList.length }} 项法定规则条目
+              共 {{ filteredRulesList.length }} 条
             </div>
           </div>
 
@@ -1923,12 +1916,12 @@
             style="width:100%;"
             max-height="520"
           >
-            <el-table-column prop="position_index" label="规则序号" width="95" align="center">
+            <el-table-column prop="position_index" label="序号" width="85" align="center">
               <template #default="scope">
-                <span class="position-tag-pill">条款 {{ scope.row.position_index }}</span>
+                <span class="position-tag-pill">#{{ scope.row.position_index }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="name" label="成果 / 权威索引名称" min-width="240">
+            <el-table-column prop="name" label="成果 / 索引名称" min-width="240">
               <template #default="scope">
                 <strong style="color:var(--text-ink); font-size:14px;">{{ scope.row.name }}</strong>
                 <el-tag
@@ -1938,19 +1931,19 @@
                   effect="dark"
                   style="margin-left:6px;"
                 >
-                  当前命中规则
+                  命中
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="level" label="广中医折算级别" width="140" align="center">
+            <el-table-column prop="level" label="折算级别" width="130" align="center">
               <template #default="scope">
                 <el-tag size="small" :type="getLevelTagType(scope.row.level)">
                   {{ scope.row.category }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="publisher" label="发布 / 评定机构" min-width="190" show-overflow-tooltip></el-table-column>
-            <el-table-column prop="desc" label="条款细则与附注说明" min-width="210" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="publisher" label="发布机构" min-width="180" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="desc" label="说明" min-width="210" show-overflow-tooltip></el-table-column>
           </el-table>
         </el-tab-pane>
       </el-tabs>
@@ -1984,7 +1977,7 @@
           本项目仅为同学们提供选刊参考，数据均来源于可靠渠道，但是本网站不对数据的真实性和可靠性负责，请同学们在最终投稿前亲自核验目标期刊相关信息。
         </p>
         <div class="disclaimer-tips">
-          <span>建议投稿前同步核验：目标期刊官网、最新收录目录及学校最新学术业绩认定通知。</span>
+          <span>中科院分区表在线服务已停更，当前按 2025 版参考；投稿前请核验官网与学校最新通知。</span>
         </div>
       </div>
 
@@ -2000,17 +1993,25 @@
       </template>
     </el-dialog>
 
-    <!-- 数据查询与定级流程图 & 权威数据来源说明 (Warm Canvas Editorial 风格) -->
-    <section class="methodology-section">
-      <!-- 卡片 1: 期刊查询与定级流程图 -->
-      <div class="methodology-card">
-        <div class="methodology-header">
-          <div>
-            <h3 class="methodology-title">期刊检索与定级仲裁流程</h3>
-            <p class="methodology-sub">单一规则源 · 多库证据汇聚 · 宁可不定级、标注存疑，绝不胡乱定级</p>
-          </div>
-          <span class="methodology-pill">148号文过渡期核验机制</span>
-        </div>
+    <!-- 定级流程与数据来源双 Tab 弹窗 -->
+    <el-dialog
+      v-model="methodologyDialogVisible"
+      class="methodology-dialog"
+      title="定级流程与数据来源"
+      width="min(960px, 95vw)"
+      align-center
+      destroy-on-close
+    >
+      <el-tabs v-model="methodologyTab">
+        <el-tab-pane label="定级仲裁流程" name="flow">
+          <div class="methodology-card">
+            <div class="methodology-header">
+              <div>
+                <h3 class="methodology-title">期刊检索与定级仲裁流程</h3>
+                <p class="methodology-sub">多库证据汇聚，统一规则定级</p>
+              </div>
+              <span class="methodology-pill">148号文核验机制</span>
+            </div>
 
         <div class="flow-svg-wrap">
           <svg class="flow-svg" viewBox="0 0 1060 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文津选刊助手期刊检索与定级流程图">
@@ -2194,20 +2195,21 @@
           </div>
         </div>
       </div>
+        </el-tab-pane>
 
-      <!-- 卡片 2: 权威数据来源与过渡期声明 -->
-      <div class="methodology-card">
-        <div class="methodology-header">
-          <div>
-            <h3 class="methodology-title">数据来源声明与版本说明</h3>
-            <p class="methodology-sub">所有核心定级数据均来自官方目录与最新开源整理版，并严格区分「定级依据」与「辅助参考」</p>
-          </div>
-          <span class="methodology-pill methodology-pill-amber">中科院分区停更 · 过渡期</span>
-        </div>
+        <el-tab-pane label="数据来源与版本说明" name="sources">
+          <div class="methodology-card">
+            <div class="methodology-header">
+              <div>
+                <h3 class="methodology-title">数据来源声明与版本说明</h3>
+                <p class="methodology-sub">区分定级依据与辅助参考</p>
+              </div>
+              <span class="methodology-pill methodology-pill-amber">中科院分区停更 · 过渡期</span>
+            </div>
 
-        <div class="transition-banner">
-          <strong>过渡期重要说明：</strong>中国科学院文献情报中心期刊分区表在线服务已停更，本系统现以 <strong>2025 年最后发布版本</strong>为 SCIE / SSCI / A&amp;HCI 分区参考基准，学校学术业绩认定工作当前处于过渡期。实际成果认定请以学校最新正式通知及学位评定分委员会审核为准；<strong>JCR 2025 分区与新锐学术期刊分区（2026）仅作选刊辅助参考，不作为广中医期刊定级标准。</strong>
-        </div>
+            <div class="transition-banner">
+              <strong>过渡期说明：</strong>中科院期刊分区表在线服务已停更，当前按 <strong>2025 年最后发布版本</strong>作为参考基准。实际认定以学校最新正式通知为准；JCR 2025 与新锐学术分区（2026）仅作参考。
+            </div>
 
         <div class="sources-grid">
           <div class="source-item">
@@ -2264,16 +2266,22 @@
           </div>
         </div>
       </div>
-    </section>
+        </el-tab-pane>
+      </el-tabs>
+    </el-dialog>
 
     <!-- 底部 Footer -->
     <el-footer class="app-footer">
       <div class="footer-inner">
         <div>
-          <strong>文津·选刊助手 (Wenjin-Lens)</strong> &copy; 2026 | 面向广州中医药大学科研骨干与研究生的专业选刊决策系统
+          <strong>文津·选刊助手 (Wenjin-Lens)</strong> &copy; 2026 · 广中医选刊查询工具
         </div>
-        <div style="font-size:12px; color:var(--el-text-color-secondary);">
-          认定标准依据：《广州中医药大学研究生申请硕士、博士学位取得学术业绩规定》（广中医校办〔2022〕148号，分类参照附件1） | 数据来源：广中医图书馆等官方目录
+        <div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--el-text-color-secondary);">
+          <span>依据：广中医校办〔2022〕148号</span>
+          <span aria-hidden="true">|</span>
+          <button type="button" class="footer-link-btn" @click="openMethodology('sources')">
+            定级流程与数据来源
+          </button>
         </div>
       </div>
     </el-footer>
@@ -2294,6 +2302,6 @@
   <script src="js/modules/filter.js?v=2.9"></script>
   <script src="js/modules/track.js?v=2.9"></script>
   <script src="js/modules/catalog.js?v=2.9"></script>
-  <script src="js/app.js?v=2.10"></script>
+  <script src="js/app.js?v=2.14"></script>
 </body>
 </html>
