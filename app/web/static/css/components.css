@@ -889,6 +889,20 @@ html.dark .submission-warning-alert,
   margin-left: 0 !important;
 }
 
+.rule-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.rule-result-main {
+  flex: 1 1 280px;
+  min-width: min(280px, 100%);
+  max-width: 100%;
+}
+
 .rule-result-actions {
   display: flex;
   flex-direction: column;
@@ -904,6 +918,12 @@ html.dark .submission-warning-alert,
   gap: 16px;
 }
 
+.journal-showcase-main {
+  flex: 1 1 320px;
+  min-width: min(300px, 100%);
+  max-width: 100%;
+}
+
 .journal-actions-row {
   display: flex;
   gap: 10px;
@@ -913,6 +933,32 @@ html.dark .submission-warning-alert,
 .journal-level-box {
   text-align: right;
   max-width: 100%;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .rule-result-header,
+  .journal-showcase-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .rule-result-main,
+  .journal-showcase-main,
+  .rule-result-actions,
+  .journal-level-box {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .journal-level-box {
+    text-align: left;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border-soft);
+  }
 }
 
 .catalog-modal-header-inner {
@@ -1341,10 +1387,12 @@ html.dark .submission-warning-alert,
 
   .journal-actions-row .el-button {
     width: 100% !important;
+    min-width: 0 !important;
     padding: 8px 10px !important;
     height: auto !important;
     min-height: 36px !important;
-    white-space: normal !important;
+    white-space: nowrap !important;
+    word-break: keep-all !important;
     font-size: 12.5px !important;
   }
 

@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="libs/element-plus.min.css">
   
   <!-- 引入模块化学术定制主题样式 (tokens.css + layout.css + components.css + theme) -->
-  <link rel="stylesheet" href="css/academic-theme.css?v=2.14">
+  <link rel="stylesheet" href="css/academic-theme.css?v=2.16">
 
   <!-- 引入 Chart.js 数据可视化库 (本地全量离线托管) -->
   <script src="libs/chart.umd.min.js"></script>
@@ -300,8 +300,8 @@
 
         <!-- 单条规则结果卡片 -->
         <el-card shadow="hover" v-if="ruleResult && !currentJournal" style="margin-bottom:24px; border-left:4px solid var(--el-color-primary);">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
-            <div style="flex:1; min-width:0;">
+          <div class="rule-result-header">
+            <div class="rule-result-main">
               <div style="font-size:1.15rem; font-weight:600; margin-bottom:8px; color:var(--el-color-primary);">
                 <el-icon><ScaleToOriginal></ScaleToOriginal></el-icon> 索引定级规则：{{ ruleResult.name }}
               </div>
@@ -413,7 +413,7 @@
           <!-- 期刊总览 Header Card -->
           <el-card shadow="hover" class="journal-showcase-card">
             <div class="journal-showcase-header">
-              <div style="flex:1; min-width:0;">
+              <div class="journal-showcase-main">
                 <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px; flex-wrap:wrap;">
                   <h2 class="journal-header-title">{{ currentJournal.name }}</h2>
                   <el-tag
@@ -842,7 +842,7 @@
             </el-form-item>
 
             <el-form-item label="学科关键词">
-              <el-input v-model="filterScope" placeholder="如：中草药、针灸、肿瘤" clearable style="width:220px;" @input="debouncedLoadFilterRecords"></el-input>
+              <el-input v-model="filterScope" placeholder="如：中草药、针灸、肿瘤" clearable class="responsive-control" @input="debouncedLoadFilterRecords"></el-input>
             </el-form-item>
           </el-form>
         </el-card>
@@ -1042,7 +1042,7 @@
             style="margin-bottom:20px; border:1px solid var(--el-border-color); border-radius:12px;"
           >
             <template #header>
-              <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <span style="font-weight:600; font-size:1.05rem;">
                   <el-icon><Notebook></Notebook></el-icon> {{ cat.name }} ({{ cat.level }})
                 </span>
@@ -1110,7 +1110,7 @@
     <el-dialog
       v-model="comparisonDialogVisible"
       title="选刊决策横向多维对比矩阵"
-      width="82%"
+      width="min(960px, 95vw)"
       align-center
       destroy-on-close
     >
@@ -1189,7 +1189,7 @@
     <el-dialog
       v-model="catalogModalVisible"
       class="academic-catalog-modal"
-      width="88%"
+      width="min(1160px, 95vw)"
       align-center
       destroy-on-close
     >
@@ -1271,7 +1271,7 @@
             <Check v-if="locatorResult.found"></Check>
             <InfoFilled v-else></InfoFilled>
           </el-icon>
-          <div style="flex:1;">
+          <div style="flex:1; min-width:0;">
             <div style="font-weight:600; margin-bottom:4px;">
               {{ locatorResult.summary }}
             </div>
@@ -1644,7 +1644,7 @@
           <template #label>
             <span><el-icon><WarningFilled></WarningFilled></el-icon> 预警名单 ({{ allIndexes.cas_warning.journals.length || stats.cas_warning_count || '135' }})</span>
           </template>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <div style="font-size:13px; color:var(--brand-coral);">
               中国科学院文献情报中心发布，列入预警名单期刊国内高校普遍<strong>不予认定成果且版面费不予报销</strong>。
             </div>
